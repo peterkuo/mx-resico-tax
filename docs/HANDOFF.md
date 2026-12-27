@@ -1,41 +1,61 @@
 # mx-resico-tax 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與地區標記
+- **產品名稱**：MX RESICO 1–2.5% vs PFAE（墨西哥 RESICO 1–2.5% 稅比較 / RESICO 1–2.5% vs PFAE (México)）
+- **Slug / Repo**：`mx-resico-tax` / `peterkuo/mx-resico-tax`（**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`MX`**（公開清單 `webApps` 標記 `data-region="MX"`）。
+- **語系政策**：Beta 期產品內文 UI 提供 `es` + `en`（其餘首選語系自動回退 `en`），`#language` 依 R127 收折進「？」彈窗頂端；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附墨西哥地區標示（轉正式版前依 `languages.md` 補齊 18 語系 UI）。
+- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首低調純文字顯示 `v001 · Beta by TaiOne`）。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 核心功能與雙導流規範
+- **RESICO vs PFAE 雙向即時精算（`calc.js`）**：
+  - 全程以整數分（centavos，`1 MXN = 100 centavos`）運算確保零尾差守恆（`net + expenses + isr === gross`）。
+  - 支援 **2026 / 2025 Anexo 8 RMF** 稅表與 **Monthly / Annual** 切換（切換自動 ×12 / ÷12 換算）。
+  - **RESICO Personas Físicas**（LISR Arts. 113-E & 113-F）：`1.00%–2.50%` 毛收入（sin IVA）固定稅率、`$3,500,000 MXN/年`（月均 `$291,666.66`）資格硬上限檢查、可選 Persona Moral（B2B）`1.25%` ISR 扣繳抵減與「Saldo a favor」呈現。
+  - **PFAE**（Actividad Empresarial y Profesional，LISR Arts. 106 & 152，Anexo 8 RMF 2025/2026）：11 階累進邊際稅率（`1.92%–35.00%`）計算可抵扣費用後之淨利稅負，含可選 `10%` 專業服務 B2B 扣繳。
+  - **損益兩平反推（Break-even）**：以整數分二分搜尋算出 PFAE 稅負反超 RESICO 所需的精確可抵扣費用比率與金額。
+  - **`LAW_META` 與跨年度黃條（R130）**：`calc.js` 導出 `LAW_META`（`reviewDue: '2027-01-01'`），以 `Date.UTC()` 比對系統日期，跨年後顯示低調黃色警示條 `#reviewBanner` 但保持開放試算。
+- **雙導流按鈕**：
+  - `#moreApps` 固定置於「？」彈窗底部（`#feedback` 旁），指向 `https://peterkuo.github.io/webApps/`，主頁無該連結（R110）。
+  - `#shareBtn`（`data-role="share"`）置於主頁結果區高動機處，分享結論摘要與 `#hash` 情境參數連結（R053）。
 
-## 預覽編號
+## 硬防線驗收與獨立評審團 2.1 分數
+- **評審團 2.1 最終分數**：**`93 / 100`**（第 2 輪覆驗放行；0 P0 / 0 P1 / 0 P2；R105 / R110 / R099 / R053 / R127 / R130 / R203 全 Pass）。
+- `node tools/icons.mjs`：PASS（產出 180/192/512 PNG）
+- `node tools/prepare-preview.mjs`：PASS（`v001`，建置 `offline.html`）
+- `node --test tools/verify.mjs`：20/20 PASS（含 `LAW_META`、`isLawReviewDue` Date.UTC 檢查、RESICO 1–2.5% 月/年級距與 $3.5M 上限、PFAE 2025/2026 月/年級距、零尾差守恆、損益兩平二分搜尋、B2B 1.25%/10% 扣繳、`es`+`en` 回退、18 語 `directory-names.json`、雙導流白名單與 SW 一致性）
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs mx-resico-tax --strict`：PASS（0 error, 0 warn）
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-resico-tax`：PASS（8/8 gates）
+- 無頭 Edge CDP 實機截圖與尺寸驗證：
+  - 桌機 `1280×800`：`shRatio = 1.00`，`headerH = 46px`，`scrollW = 1280`，雙欄一屏無捲軸。
+  - 手機 `390×844`：`shRatio = 1.48`，`headerH = 46px`，`minBtnSize = 44px`，`scrollW = 390`，無截字、無溢位。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## GitHub 儲存庫、Pages 與公開目錄狀態
+- **本機 Git**：已初始化 `main` 分支並完成乾淨本機提交（`v001 · Beta`）。
+- **待辦（GH 單線解耦）**：**待 GH 發布員統一建倉（`peterkuo/mx-resico-tax`，Public）、推送 `main`、啟用 GitHub Pages（`main` `/` 根目錄）與投遞 `directory-queue`（標註 `data-region="MX"`、`Beta` 標籤）**。
+- **預計 Pages 正式網址**：`https://peterkuo.github.io/mx-resico-tax/`
+- **Local 測試清單**：已透過 `catalog.mjs --add mx-resico-tax "MX RESICO 1-2.5% vs PFAE"` 登記。
 
-## 歷史版本
+## 公開清單 18 語系一句話自然簡介草稿（R040，供 directory-queue／webApps 收錄）
+- `en`: Compare Mexico SAT RESICO 1%–2.5% flat gross ISR vs PFAE progressive brackets with break-even expense analysis (Mexico only).
+- `zh-TW`: 比較墨西哥 SAT RESICO 1%–2.5% 毛收入稅與 PFAE 累進所得稅，即時算出損益兩平費用比（僅適用墨西哥）。
+- `zh-CN`: 比较墨西哥 SAT RESICO 1%–2.5% 毛收入税与 PFAE 累进所得税，实时计算盈亏平衡费用比（仅适用墨西哥）。
+- `ja`: メキシコ SAT の RESICO（売上 1〜2.5%）と PFAE 累進所得税を比較し、損益分岐経費率を算出（メキシコ限定）。
+- `ko`: 멕시코 SAT RESICO 1~2.5% 매출세와 PFAE 누진 소득세를 비교하고 손익분기 경비율을 계산합니다(멕시코 전용).
+- `es`: Compara ISR RESICO (1%–2.5% sobre ingresos) vs PFAE (Anexo 8 SAT) con punto de equilibrio en gastos deducibles (solo México).
+- `pt`: Compare o ISR fixo RESICO (1%–2,5%) com o regime progressivo PFAE do SAT e veja o ponto de equilíbrio de despesas (México).
+- `fr`: Comparez l'impôt RESICO (1–2,5 % brut) et le barème progressif PFAE du SAT avec seuil de rentabilité des frais (Mexique).
+- `de`: Vergleicht Mexikos RESICO-Steuer (1–2,5 % brutto) mit der progressiven PFAE-Tarifstaffel samt Kostenschwelle (nur Mexiko).
+- `it`: Confronta l'ISR fisso RESICO (1%–2,5%) e il regime progressivo PFAE del SAT con soglia di convenienza spese (solo Messico).
+- `ru`: Сравнение налога RESICO (1–2,5% с выручки) и прогрессивной шкалы PFAE в Мексике с расчётом порога расходов.
+- `tr`: Meksika SAT RESICO (%1–2,5) sabit vergisi ile PFAE artan oranlı gelir vergisini gider eşiğiyle karşılaştırır (Meksika).
+- `ar`: مقارنة ضريبة RESICO المكسيكية (1%–2.5%) مع نظام PFAE التصاعدي ونقطة تعادل المصروفات (المكسيك فقط).
+- `hi`: मेक्सिको SAT RESICO 1%–2.5% और PFAE प्रगतिशील आयकर की तुलना तथा व्यय ब्रेक-ईवन गणना (केवल मेक्सिको)।
+- `bn`: মেক্সিকো SAT RESICO ১%–২.৫% ও PFAE প্রগতিশীল আয়কর এবং ব্যয়ের ব্রেক-ইভেন তুলনা (শুধু মেক্সিকো)।
+- `id`: Bandingkan pajak RESICO 1%–2,5% dan tarif progresif PFAE SAT Meksiko beserta titik impas biaya (khusus Meksiko).
+- `vi`: So sánh thuế RESICO 1%–2.5% doanh thu và thuế lũy tiến PFAE của SAT Mexico kèm ngưỡng chi phí hòa vốn (Mexico).
+- `th`: เทียบภาษี RESICO 1%–2.5% กับภาษีขั้นบันได PFAE ของ SAT เม็กซิโก พร้อมจุดคุ้มทุนค่าใช้จ่าย (เฉพาะเม็กซิโก)
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /mx-resico-tax/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 mx-resico-tax 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 已知限制與下一步
+- 轉正式版（移除 `Beta`）前需補齊全 18 語系 UI（`locales.js`）與 5 角色黑盒假人驗貨（`PERSONA-QA.md`）。
+- 待 GH 發布員排隊建倉、推送、啟用 Pages 並投遞 `directory-queue`。

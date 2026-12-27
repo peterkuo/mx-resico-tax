@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,82 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class MX-only es + en languages, complete labels and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'es']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['es-MX', 'en-US']), 'es');
+  assert.equal(detectLanguage(['es-419', 'en']), 'es');
+  assert.equal(detectLanguage(['en-GB', 'es']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'es']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'es']), 'en');
+  assert.equal(detectLanguage([], 'es-MX'), 'es');
+});
+
+test('LAW_META, reviewDue Date.UTC check, and RESICO vs PFAE 2025/2026 calculation accuracy', () => {
+  assert.equal(calc.LAW_META.region, 'MX');
+  assert.ok(calc.LAW_META.taxYear && calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority.includes('SAT') && calc.LAW_META.officialUrl.startsWith('https://'));
+  assert.equal(calc.isLawReviewDue(new Date(Date.UTC(2026, 11, 28))), false);
+  assert.equal(calc.isLawReviewDue(new Date(Date.UTC(2027, 0, 1))), true);
+
+  // RESICO monthly brackets (centavos)
+  const r25k = calc.calculateResico(2_500_000, 'monthly', 0);
+  assert.equal(r25k.eligible, true);
+  assert.equal(r25k.rateBp, 100);
+  assert.equal(r25k.isrCentavos, 25_000);
+
+  const r50k = calc.calculateResico(5_000_000, 'monthly', 0);
+  assert.equal(r50k.rateBp, 110);
+  assert.equal(r50k.isrCentavos, 55_000);
+
+  const r60k = calc.calculateResico(6_000_000, 'monthly', 0);
+  assert.equal(r60k.rateBp, 150);
+  assert.equal(r60k.isrCentavos, 90_000);
+
+  const r150k = calc.calculateResico(15_000_000, 'monthly', 0);
+  assert.equal(r150k.rateBp, 200);
+  assert.equal(r150k.isrCentavos, 300_000);
+
+  const r250k = calc.calculateResico(25_000_000, 'monthly', 0);
+  assert.equal(r250k.rateBp, 250);
+  assert.equal(r250k.isrCentavos, 625_000);
+
+  const rOver = calc.calculateResico(30_000_000, 'monthly', 0);
+  assert.equal(rOver.eligible, false);
+
+  // RESICO annual boundary ($3,500,000.00 eligible vs $3,500,000.01 ineligible)
+  assert.equal(calc.calculateResico(350_000_000, 'annual', 0).eligible, true);
+  assert.equal(calc.calculateResico(350_000_001, 'annual', 0).eligible, false);
+
+  // B2B 1.25% withholding in 1.00% bracket yields credit (negative net payable)
+  const r20kB2b = calc.calculateResico(2_000_000, 'monthly', 100);
+  assert.equal(r20kB2b.isrCentavos, 20_000);
+  assert.equal(r20kB2b.withheldCentavos, 25_000);
+  assert.equal(r20kB2b.netPayableCentavos, -5_000);
+
+  // PFAE 2026 & 2025 monthly + annual + centavo conservation
+  const p26m = calc.calculatePfae(6_000_000, 1_200_000, '2026', 'monthly', 0, false);
+  assert.equal(p26m.taxableCentavos, 4_800_000);
+  assert.equal(p26m.marginalRateBp, 2352);
+  assert.equal(p26m.isrCentavos + p26m.expenseCentavos + p26m.netAfterExpenseAndTaxCentavos, p26m.grossCentavos);
+
+  const p25a = calc.calculatePfae(72_000_000, 14_400_000, '2025', 'annual', 100, true);
+  assert.equal(p25a.taxableCentavos, 57_600_000);
+  assert.equal(p25a.withheldCentavos, 7_200_000);
+  assert.equal(p25a.isrCentavos + p25a.expenseCentavos + p25a.netAfterExpenseAndTaxCentavos, p25a.grossCentavos);
+
+  // Comparison & break-even crossover verification
+  const cmp = calc.evaluateComparison({ year: '2026', period: 'monthly', grossMxn: 60000, expenseMxn: 12000 });
+  assert.equal(cmp.winner, 'resico');
+  assert.ok(cmp.savingsCentavos > 0);
+  const atBe = calc.calculatePfae(6_000_000, cmp.breakEven.expenseCentavos, '2026', 'monthly', 0, false);
+  const belowBe = calc.calculatePfae(6_000_000, cmp.breakEven.expenseCentavos - 1, '2026', 'monthly', 0, false);
+  assert.ok(atBe.isrCentavos <= cmp.resico.isrCentavos);
+  assert.ok(belowBe.isrCentavos > cmp.resico.isrCentavos);
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +173,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -166,21 +230,20 @@ test('opening and worker replacement keep the installed release until a manual r
   assert.equal(installed,3);
 });
 
-test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const busy of [false,true]) {
+test('only a click checks for updates and reloads only when dialog is open', async () => {
+  for (const dialogOpen of [true, false]) {
     let checks = 0, reloads = 0;
     const hint = {dataset:{text:"browserUpdates"}};
-    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
-      trash:{disabled:!busy}, undo:{disabled:true}};
+    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:true} : null};
+      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:dialogOpen} : null};
     const active = {postMessage(message,[port]) {
       assert.equal(message,'check-and-update');
       checks++;
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009',
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -188,7 +251,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
     assert.equal(checks,0);
     await elements.update.onclick();
     assert.equal(checks,1);
-    assert.equal(reloads,busy ? 0 : 1);
+    assert.equal(reloads, dialogOpen ? 1 : 0);
     assert.equal(elements.updateStatus.textContent,messages.en.updated);
   }
 });
@@ -200,13 +263,11 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names cover all 18 languages', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.deepEqual(Object.keys(names).sort(),
+    'en zh-TW zh-CN ja ko es pt fr de it ru tr ar hi bn id vi th'.split(' ').sort());
+  validateDirectoryNames(names, 'mx-resico-tax');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
