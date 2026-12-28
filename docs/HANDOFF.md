@@ -59,3 +59,11 @@
 ## 已知限制與下一步
 - 轉正式版（移除 `Beta`）前需補齊全 18 語系 UI（`locales.js`）與 5 角色黑盒假人驗貨（`PERSONA-QA.md`）。
 - 待 GH 發布員排隊建倉、推送、啟用 Pages 並投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T01:13:10.702Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/mx-resico-tax（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/mx-resico-tax/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs mx-resico-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
