@@ -1,0 +1,2386 @@
+<!doctype html>
+<html lang="en" data-region="MX">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare Mexico SAT RESICO Personas Físicas (1.0%-2.5% flat ISR up to MXN 3.5M/yr) vs PFAE progressive ISR (Anexo 8 RMF 2025-2026) offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MX RESICO 1–2.5% vs PFAE">
+  <meta property="og:description" content="Compare Mexico SAT RESICO (1.0%-2.5%) vs PFAE progressive ISR, break-even expense ratio, and 1.25% B2B withholding offline.">
+  <title>MX RESICO 1–2.5% vs PFAE</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #222d26;
+  --muted: #58645c;
+  --accent: #245340;
+  --accent-soft: #e4ede8;
+  --warn: #8a5310;
+  --warn-soft: #fbf2e1;
+  --line: #dfddd2;
+  --soft: #eae7dc;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 32px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(24px, 4svh, 52px) }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 12px }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 16px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 46px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active { filter: brightness(0.93) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  border: 1px solid var(--line);
+}
+
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  border: 1px solid #e6cfa3;
+  color: var(--warn);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.inline-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.view-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 24rem;
+}
+
+.view-tabs button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.view-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.inputs-col, .results-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 860px) {
+  .workspace {
+    grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .inputs-col { order: 1 }
+  .results-col { order: 2 }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-pill.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.meta-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-headline {
+  margin: 0;
+  font-size: clamp(1.38rem, 3.4vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.breakeven-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  main { gap: 8px; }
+  .workspace { gap: 8px; }
+  .card { padding: 10px 11px; gap: 7px; }
+  .hero-card { gap: 6px; }
+  .compare-grid { gap: 7px; }
+  .regime-card { padding: 8px 9px; gap: 4px; }
+  .regime-head small { font-size: 0.68rem; line-height: 1.2; }
+  .regime-isr output { font-size: 1.1rem; }
+  .metric-dl { gap: 3px; padding-top: 5px; }
+  .metric-dl > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+  .metric-dl > div dt {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .metric-dl > div dd { text-align: start; }
+  .verdict-headline { font-size: 1.2rem; }
+  .breakeven-note { font-size: 0.76rem; line-height: 1.3; }
+  .regime-foot { font-size: 0.68rem; padding-top: 3px; }
+}
+
+.regime-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.regime-card.is-winner {
+  border-color: var(--accent);
+  background: #f2f7f4;
+}
+
+.regime-card.is-ineligible {
+  background: var(--warn-soft);
+  border-color: #e6cfa3;
+}
+
+.regime-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.regime-head strong {
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.regime-head small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.regime-isr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.regime-isr output {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.rate-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.regime-card.is-winner .rate-chip {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.metric-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+
+.metric-dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.metric-dl dt {
+  color: var(--muted);
+}
+
+.metric-dl dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
+
+.metric-dl .strong-dd {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.regime-foot {
+  font-size: 0.74rem;
+  color: var(--muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 5px;
+}
+
+.visual-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-lbl {
+  width: 52px;
+  flex: none;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.bar-svg {
+  display: block;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 9px;
+}
+
+.bar-track-svg { fill: var(--soft) }
+.bar-resico-svg { fill: var(--accent); transition: width 0.2s ease }
+.bar-pfae-svg { fill: #9a5b13; transition: width 0.2s ease }
+
+.action-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  flex: 1.2 1 6.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.86rem;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.btn-secondary {
+  flex: 1 1 5.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 0.84rem;
+  padding: 8px 8px;
+  white-space: nowrap;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toggle-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.seg-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.seg-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.input-box:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.input-box .prefix,
+.input-box .suffix {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  flex: none;
+}
+
+.input-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  padding: 6px 2px;
+  outline: none;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.adv-box {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.adv-box summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.adv-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.83rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.check-line input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+.utility-row {
+  display: flex;
+  gap: 8px;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.81rem }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.45;
+  padding-inline: 2px;
+}
+
+/* Brackets tab */
+.brackets-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 860px) {
+  .brackets-grid {
+    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.card-subtitle {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.sat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.sat-table th,
+.sat-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.sat-table th {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sat-table .r { text-align: end }
+
+.sat-table tr.is-active {
+  background: var(--accent-soft);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: .75rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+.lang-row label { font-weight: 600; flex: 0 0 auto }
+.lang-row #language {
+  flex: 1 1 auto;
+  min-width: min(7.4rem, 100%);
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none }
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; padding: 0; display: block; color: #000; }
+  main { width: 100%; max-width: none; }
+  [hidden]:not(#compareWorkspace):not(#panelBrackets) { display: none !important; }
+  #help, .view-tabs, .action-row, .chip-row, .utility-row, .adv-box, dialog, #toast { display: none !important; }
+  #compareWorkspace, #panelBrackets { display: block !important; }
+  .workspace { display: block !important; }
+  .inputs-col { margin-top: 10px; }
+  .card { border-color: #bbb; background: #fff; break-inside: avoid; }
+  .brackets-panel { margin-top: 12px; }
+  .brackets-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+  <main data-region="MX">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">MX RESICO 1–2.5% vs PFAE</strong>
+          <span class="region-badge" data-text="regionBadge">MX Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="reviewBanner" class="review-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+      </svg>
+      <span id="reviewBannerText"></span>
+    </div>
+
+    <nav class="view-tabs" role="tablist" aria-label="Views">
+      <button id="tabCompare" type="button" role="tab" aria-selected="true" aria-controls="compareWorkspace" data-text="tabCompare">Compare</button>
+      <button id="tabBrackets" type="button" role="tab" aria-selected="false" aria-controls="panelBrackets" data-text="tabBrackets">SAT Tables</button>
+    </nav>
+
+    <div id="compareWorkspace" class="workspace">
+      <section id="panelResults" class="results-col" aria-live="polite">
+        <div class="card hero-card">
+          <div class="hero-top">
+            <span id="verdictBadge" class="status-pill" data-text="pillEligible">RESICO Eligible (≤ $3.5M/yr)</span>
+            <span id="periodYearTag" class="meta-tag" dir="ltr">2026 · Monthly</span>
+          </div>
+          <h1 id="verdictHeadline" class="verdict-headline" dir="ltr">RESICO saves $7,737.42 / mo</h1>
+          <p id="breakevenNote" class="breakeven-note"></p>
+
+          <div class="compare-grid">
+            <article id="cardResico" class="regime-card is-winner">
+              <div class="regime-head">
+                <strong data-text="resicoTitle">RESICO Personas Físicas</strong>
+                <small data-text="resicoSub">Art. 113-E / 113-F · Flat on gross</small>
+              </div>
+              <div class="regime-isr">
+                <output id="resicoIsrOut" class="num" dir="ltr">$900.00</output>
+                <span id="resicoRateTag" class="rate-chip num" dir="ltr">1.50% flat</span>
+              </div>
+              <dl class="metric-dl num">
+                <div><dt data-text="rowBase">Taxable base</dt><dd id="resicoBaseOut" dir="ltr">$60,000.00</dd></div>
+                <div><dt data-text="rowEffRate">Eff. % of gross</dt><dd id="resicoEffOut" dir="ltr">1.50%</dd></div>
+                <div id="resicoWithheldRow" hidden><dt data-text="rowWithheld">B2B ISR withheld</dt><dd id="resicoWithheldOut" dir="ltr">$0.00</dd></div>
+                <div id="resicoPayableRow" hidden><dt id="resicoPayableLabel" data-text="rowPayable">Net ISR payable</dt><dd id="resicoPayableOut" dir="ltr">$900.00</dd></div>
+                <div><dt data-text="rowNetCash">Net kept</dt><dd id="resicoNetOut" class="strong-dd" dir="ltr">$47,100.00</dd></div>
+              </dl>
+              <small id="resicoNoteOut" class="regime-foot" data-text="resicoDeductionNote">0% expense deduction</small>
+            </article>
+
+            <article id="cardPfae" class="regime-card">
+              <div class="regime-head">
+                <strong data-text="pfaeTitle">PFAE (Actividad Empresarial)</strong>
+                <small id="pfaeSubOut">Anexo 8 RMF 2026 · Progressive on profit</small>
+              </div>
+              <div class="regime-isr">
+                <output id="pfaeIsrOut" class="num" dir="ltr">$8,637.42</output>
+                <span id="pfaeRateTag" class="rate-chip num" dir="ltr">23.52% marginal</span>
+              </div>
+              <dl class="metric-dl num">
+                <div><dt data-text="rowBase">Taxable base</dt><dd id="pfaeBaseOut" dir="ltr">$48,000.00</dd></div>
+                <div><dt data-text="rowEffRate">Eff. % of gross</dt><dd id="pfaeEffOut" dir="ltr">14.40%</dd></div>
+                <div id="pfaeWithheldRow" hidden><dt data-text="rowWithheld">B2B ISR withheld</dt><dd id="pfaeWithheldOut" dir="ltr">$0.00</dd></div>
+                <div id="pfaePayableRow" hidden><dt id="pfaePayableLabel" data-text="rowPayable">Net ISR payable</dt><dd id="pfaePayableOut" dir="ltr">$8,637.42</dd></div>
+                <div><dt data-text="rowNetCash">Net kept</dt><dd id="pfaeNetOut" class="strong-dd" dir="ltr">$39,362.58</dd></div>
+              </dl>
+              <small id="pfaeBracketNote" class="regime-foot num" dir="ltr"></small>
+            </article>
+          </div>
+
+          <div class="visual-bars" aria-hidden="true">
+            <div class="bar-row">
+              <span class="bar-lbl">RESICO</span>
+              <svg viewBox="0 0 300 10" preserveAspectRatio="none" class="bar-svg">
+                <rect x="0" y="0" width="300" height="10" rx="5" class="bar-track-svg"/>
+                <rect id="svgResicoBar" x="0" y="0" width="34" height="10" rx="5" class="bar-resico-svg"/>
+              </svg>
+            </div>
+            <div class="bar-row">
+              <span class="bar-lbl">PFAE</span>
+              <svg viewBox="0 0 300 10" preserveAspectRatio="none" class="bar-svg">
+                <rect x="0" y="0" width="300" height="10" rx="5" class="bar-track-svg"/>
+                <rect id="svgPfaeBar" x="0" y="0" width="180" height="10" rx="5" class="bar-pfae-svg"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+              </svg>
+              <span data-text="shareBtn">Share result</span>
+            </button>
+            <button id="copySummaryBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-text="copySummary">Copy report</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span data-text="printBtn">Print A4</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelInputs" class="inputs-col">
+        <div class="card controls-card">
+          <div class="toggle-pair">
+            <div class="field">
+              <span class="label" data-text="yearLabel">Tax year (Anexo 8 RMF)</span>
+              <div class="seg-pair" role="group">
+                <button type="button" class="seg-btn" data-year="2026" aria-pressed="true">2026</button>
+                <button type="button" class="seg-btn" data-year="2025" aria-pressed="false">2025</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" data-text="periodLabel">Period</span>
+              <div class="seg-pair" role="group">
+                <button type="button" class="seg-btn" data-period="monthly" aria-pressed="true" data-text="periodMonthly">Monthly</button>
+                <button type="button" class="seg-btn" data-period="annual" aria-pressed="false" data-text="periodAnnual">Annual</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="grossInput" class="label" data-text="grossLabel">Gross collected revenue (sin IVA, MXN)</label>
+            <div class="input-box">
+              <span class="prefix" dir="ltr">$</span>
+              <input id="grossInput" type="number" inputmode="decimal" min="0" max="100000000" step="100" size="1" value="60000" dir="ltr">
+              <span class="suffix" dir="ltr">MXN</span>
+            </div>
+            <div id="grossPresets" class="chip-row" role="group" aria-label="Revenue presets"></div>
+          </div>
+
+          <div class="field">
+            <label for="expenseInput" class="label" data-text="expenseLabel">Deductible expenses (PFAE only, MXN)</label>
+            <div class="input-box">
+              <span class="prefix" dir="ltr">$</span>
+              <input id="expenseInput" type="number" inputmode="decimal" min="0" max="100000000" step="100" size="1" value="12000" dir="ltr">
+              <span class="suffix" dir="ltr">MXN</span>
+            </div>
+            <small id="expenseRatioNote" class="muted num"></small>
+            <div id="expensePresets" class="chip-row" role="group" aria-label="Expense ratio presets">
+              <button type="button" class="chip-btn" data-exp-pct="0">0%</button>
+              <button type="button" class="chip-btn" data-exp-pct="20">20%</button>
+              <button type="button" class="chip-btn" data-exp-pct="40">40%</button>
+              <button type="button" class="chip-btn" data-exp-pct="60">60%</button>
+              <button type="button" class="chip-btn" data-exp-pct="80">80%</button>
+            </div>
+          </div>
+
+          <details id="advOptions" class="adv-box">
+            <summary data-text="advSummary">B2B withholding &amp; optional rules (1.25% / 10%)</summary>
+            <div class="adv-inner">
+              <div class="field">
+                <label for="b2bInput" class="label" data-text="b2bShareLabel">Billed to Mexican companies (Persona Moral, %)</label>
+                <div class="input-box">
+                  <input id="b2bInput" type="number" inputmode="numeric" min="0" max="100" step="5" size="1" value="0" dir="ltr">
+                  <span class="suffix" dir="ltr">%</span>
+                </div>
+              </div>
+              <label class="check-line">
+                <input id="pfaeProfCheck" type="checkbox">
+                <span data-text="pfaeProfLabel">Apply 10% PFAE professional-services ISR withholding</span>
+              </label>
+            </div>
+          </details>
+
+          <div class="utility-row">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Sample ($60k)</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+
+    <section id="panelBrackets" class="brackets-panel" hidden>
+      <div class="brackets-grid">
+        <div class="card table-card">
+          <h2 id="resicoTableTitle" class="card-subtitle">RESICO Flat Rate Table</h2>
+          <div class="table-wrap">
+            <table class="sat-table num">
+              <thead>
+                <tr>
+                  <th data-text="colLimitUpTo">Up to (MXN)</th>
+                  <th class="r" data-text="colRate">Flat rate</th>
+                </tr>
+              </thead>
+              <tbody id="resicoTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <h2 id="pfaeTableTitle" class="card-subtitle">PFAE Progressive ISR Table</h2>
+          <div class="table-wrap">
+            <table class="sat-table num">
+              <thead>
+                <tr>
+                  <th data-text="colRange">Taxable profit range (MXN)</th>
+                  <th class="r" data-text="colFixed">Fixed fee</th>
+                  <th class="r" data-text="colExcess">% on excess</th>
+                </tr>
+              </thead>
+              <tbody id="pfaeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; SAT Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Mexico SAT 2025–2026 Tax Basis</h3>
+      <p data-text="rulesResicoNote"></p>
+      <p data-text="rulesPfaeNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=mx-resico-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Mexico-specific app: UI supports Spanish (es) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "MX RESICO 1–2.5% vs PFAE",
+    "regionBadge": "MX Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & SAT Rules",
+    "close": "Close",
+    "reviewWarning": "Tax year {year} may have new SAT Anexo 8 / RESICO updates. Verify official SAT announcements; calculator remains open for reference.",
+    "tabCompare": "Compare",
+    "tabBrackets": "SAT Tables",
+    "yearLabel": "Tax year (Anexo 8 RMF)",
+    "periodLabel": "Period",
+    "periodMonthly": "Monthly",
+    "periodAnnual": "Annual",
+    "grossLabel": "Gross collected revenue (sin IVA, MXN)",
+    "grossPlaceholder": "60,000",
+    "expenseLabel": "Deductible expenses (PFAE only, MXN)",
+    "expensePlaceholder": "12,000",
+    "expenseRatioNote": "Expense ratio: {pct}% of gross · Profit: {profit}",
+    "advSummary": "B2B withholding & optional rules (1.25% / 10%)",
+    "b2bShareLabel": "Billed to Mexican companies (Persona Moral, %)",
+    "pfaeProfLabel": "Apply 10% PFAE professional-services ISR withholding",
+    "loadSample": "Sample ($60k)",
+    "reset": "Reset",
+    "resetDone": "Inputs reset to zero.",
+    "sampleLoaded": "Loaded typical freelance scenario ($60,000 MXN/mo).",
+    "undo": "Undo",
+    "verdictResico": "RESICO saves {savings} {unit}",
+    "verdictPfae": "PFAE saves {savings} {unit}",
+    "verdictTie": "Both regimes owe {isr} ISR {unit}",
+    "verdictOverCap": "Exceeds MXN $3.5M/yr RESICO cap — PFAE required",
+    "unitMo": "/ mo",
+    "unitYr": "/ yr",
+    "pillEligible": "RESICO Eligible (≤ $3.5M/yr)",
+    "pillOverCap": "Over $3.5M/yr Cap",
+    "breakevenOk": "PFAE only beats RESICO if deductible expenses exceed {pct}% ({amount}).",
+    "breakevenZero": "At 0% expenses or above the cap, compare net profit directly.",
+    "breakevenOverCap": "Annualized revenue ({annual}) exceeds the MXN $3,500,000 RESICO limit (Art. 113-E LISR).",
+    "resicoTitle": "RESICO Personas Físicas",
+    "resicoSub": "Art. 113-E / 113-F · Flat on gross",
+    "pfaeTitle": "PFAE (Actividad Empresarial)",
+    "pfaeSub": "Anexo 8 RMF {year} · Progressive on profit",
+    "rowRate": "Applicable rate",
+    "rowRateResico": "{pct}% flat",
+    "rowRatePfae": "{pct}% marginal",
+    "rowBase": "Taxable base",
+    "rowIsr": "Calculated ISR",
+    "rowEffRate": "Eff. % of gross",
+    "rowWithheld": "B2B ISR withheld",
+    "rowPayable": "Net ISR payable",
+    "rowRefund": "Saldo a favor (credit)",
+    "rowNetCash": "Net kept",
+    "resicoDeductionNote": "0% expense deduction",
+    "resicoIneligibleTag": "Ineligible (> $3.5M/yr)",
+    "shareBtn": "Share",
+    "share": "Share",
+    "shareCopied": "Comparison summary & link copied.",
+    "shareFailed": "Unable to share or copy link.",
+    "copySummary": "Copy",
+    "copied": "Report copied to clipboard.",
+    "copyFailed": "Copy failed. Please select and copy from screen.",
+    "printBtn": "Print A4",
+    "disclaimerShort": "Local estimate only (SAT Mexico 2025–2026 LISR Arts. 113-E/113-F & Anexo 8 RMF). Not official tax, accounting, or legal advice. ISR only (excludes 16% IVA & IMSS).",
+    "resicoTableTitle": "RESICO Flat Rate Table ({period})",
+    "pfaeTableTitle": "PFAE Progressive ISR Table ({year} · {period})",
+    "colLimitUpTo": "Up to (MXN)",
+    "colRange": "Taxable profit range (MXN)",
+    "colFixed": "Fixed fee",
+    "colExcess": "% on excess",
+    "colRate": "Flat rate",
+    "activeBadge": "Active",
+    "andUp": "and up",
+    "rulesHeading": "Mexico SAT 2025–2026 Tax Basis",
+    "rulesResicoNote": "RESICO Personas Físicas (LISR Arts. 113-E & 113-F): Applies a 1.00% to 2.50% flat ISR rate directly on effectively collected gross revenue (excluding IVA), with zero expense deductions, up to MXN $3,500,000/year. Invoices to Personas Morales carry a 1.25% ISR withholding credited against monthly/annual ISR.",
+    "rulesPfaeNote": "PFAE (Actividad Empresarial y Profesional, LISR Arts. 106 & 152, Anexo 8 RMF 2025/2026): Taxes net taxable profit (revenue minus authorized deductible expenses) on a progressive 1.92%–35.00% scale. High-expense businesses (e.g. >80% COGS/expenses) can pay less ISR under PFAE than RESICO.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built exclusively for Mexico (SAT) federal ISR comparison between RESICO Personas Físicas and PFAE. All calculations run 100% locally on your device for simulation purposes only and do not constitute official tax, accounting, or legal advice. Confirm eligibility, CFDI rules, IVA (16%/8%), and declarations with a licensed Mexican CPA (Contador Público) or SAT.",
+    "shareSummaryLine": "MX {year} ({period}): Gross {gross} · Exp {exp} → RESICO {resicoIsr} ({resicoRate}%) vs PFAE {pfaeIsr} ({pfaeEff}% eff.) — {verdict}",
+    "reportTemplate": "MX RESICO vs PFAE ({year} · {period})\nGross revenue (sin IVA): {gross}\nDeductible expenses (PFAE): {exp}\n\nRESICO ({resicoRate}% flat): ISR {resicoIsr} · Net kept {resicoNet}\nPFAE ({pfaeMarginal}% marginal / {pfaeEff}% eff.): ISR {pfaeIsr} · Net kept {pfaeNet}\n\nVerdict: {verdict}\nBreak-even expenses: {breakeven}\nNote: Local estimate only (SAT LISR 2025–2026). Excludes IVA & IMSS.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "RESICO 1–2.5% vs PFAE (MX)",
+    "regionBadge": "Solo México",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda y Reglas SAT",
+    "close": "Cerrar",
+    "reviewWarning": "El ejercicio {year} puede tener nuevas actualizaciones del Anexo 8 RMF o RESICO. Consulta las publicaciones oficiales del SAT; la calculadora sigue abierta como referencia.",
+    "tabCompare": "Comparar",
+    "tabBrackets": "Tablas SAT",
+    "yearLabel": "Ejercicio fiscal (Anexo 8 RMF)",
+    "periodLabel": "Periodo",
+    "periodMonthly": "Mensual",
+    "periodAnnual": "Anual",
+    "grossLabel": "Ingresos cobrados (sin IVA, MXN)",
+    "grossPlaceholder": "60,000",
+    "expenseLabel": "Gastos deducibles (solo PFAE, MXN)",
+    "expensePlaceholder": "12,000",
+    "expenseRatioNote": "Gasto deducible: {pct}% del ingreso · Utilidad: {profit}",
+    "advSummary": "Retención B2B y reglas opcionales (1.25% / 10%)",
+    "b2bShareLabel": "Facturado a Personas Morales (%)",
+    "pfaeProfLabel": "Aplicar retención 10% ISR por servicios profesionales (PFAE)",
+    "loadSample": "Ejemplo ($60k)",
+    "reset": "Reiniciar",
+    "resetDone": "Campos reiniciados a cero.",
+    "sampleLoaded": "Ejemplo cargado ($60,000 MXN/mes).",
+    "undo": "Deshacer",
+    "verdictResico": "RESICO ahorra {savings} {unit}",
+    "verdictPfae": "PFAE ahorra {savings} {unit}",
+    "verdictTie": "Ambos regímenes pagan {isr} de ISR {unit}",
+    "verdictOverCap": "Supera el tope RESICO de $3.5M/año — Aplica PFAE",
+    "unitMo": "/ mes",
+    "unitYr": "/ año",
+    "pillEligible": "Elegible RESICO (≤ $3.5M/año)",
+    "pillOverCap": "Excede $3.5M/año",
+    "breakevenOk": "PFAE solo supera a RESICO si tus gastos deducibles superan {pct}% ({amount}).",
+    "breakevenZero": "Con 0% de gastos o fuera de límite, compara directamente la utilidad.",
+    "breakevenOverCap": "El ingreso anualizado ({annual}) supera el límite de $3,500,000 MXN en RESICO (Art. 113-E LISR).",
+    "resicoTitle": "RESICO Personas Físicas",
+    "resicoSub": "Art. 113-E / 113-F · Tasa directa sobre ingreso",
+    "pfaeTitle": "PFAE (Actividad Empresarial)",
+    "pfaeSub": "Anexo 8 RMF {year} · Progresiva sobre utilidad",
+    "rowRate": "Tasa aplicable",
+    "rowRateResico": "{pct}% directa",
+    "rowRatePfae": "{pct}% marginal",
+    "rowBase": "Base gravable",
+    "rowIsr": "ISR causado",
+    "rowEffRate": "Tasa efectiva",
+    "rowWithheld": "Retención B2B",
+    "rowPayable": "ISR a pagar",
+    "rowRefund": "Saldo a favor",
+    "rowNetCash": "Flujo neto",
+    "resicoDeductionNote": "Sin deducciones",
+    "resicoIneligibleTag": "No elegible (> $3.5M/año)",
+    "shareBtn": "Compartir",
+    "share": "Compartir",
+    "shareCopied": "Resumen y enlace copiados.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "copySummary": "Copiar",
+    "copied": "Reporte copiado al portapapeles.",
+    "copyFailed": "No se pudo copiar. Selecciona el texto manualmente.",
+    "printBtn": "Imprimir",
+    "disclaimerShort": "Solo cálculo informativo local (SAT México 2025–2026 LISR Arts. 113-E/113-F y Anexo 8 RMF). No constituye asesoría fiscal, contable ni legal. Solo ISR (no incluye IVA 16% ni IMSS).",
+    "resicoTableTitle": "Tabla de Tasas RESICO ({period})",
+    "pfaeTableTitle": "Tarifa Progresiva PFAE ({year} · {period})",
+    "colLimitUpTo": "Hasta (MXN)",
+    "colRange": "Rango de utilidad (MXN)",
+    "colFixed": "Cuota fija",
+    "colExcess": "% s/excedente",
+    "colRate": "Tasa directa",
+    "activeBadge": "Vigente",
+    "andUp": "en adelante",
+    "rulesHeading": "Base Legal SAT México 2025–2026",
+    "rulesResicoNote": "RESICO Personas Físicas (LISR Arts. 113-E y 113-F): Tasa directa del 1.00% al 2.50% sobre ingresos efectivamente cobrados (sin IVA), sin deducciones de gastos, hasta $3,500,000 MXN anuales. Las Personas Morales retienen 1.25% de ISR acreditable.",
+    "rulesPfaeNote": "PFAE (Actividad Empresarial y Profesional, LISR Arts. 106 y 152, Anexo 8 RMF 2025/2026): Grava la utilidad fiscal (ingresos menos deducciones autorizadas) con tarifa progresiva del 1.92% al 35.00%. Negocios con márgenes bajos (gastos deducibles >80%) pueden pagar menos ISR en PFAE.",
+    "regionHeading": "Región Aplicable y Descargo de Responsabilidad",
+    "regionNotice": "Diseñada exclusivamente para comparar ISR federal en México (SAT) entre RESICO Personas Físicas y PFAE. Todos los cálculos se ejecutan 100% de forma local en tu dispositivo solo como referencia y no constituyen asesoría fiscal, contable ni legal oficial. Verifica requisitos de permanencia, CFDI, IVA (16%/8%) y declaraciones con un Contador Público o el SAT.",
+    "shareSummaryLine": "MX {year} ({period}): Ingresos {gross} · Gastos {exp} → RESICO {resicoIsr} ({resicoRate}%) vs PFAE {pfaeIsr} ({pfaeEff}% ef.) — {verdict}",
+    "reportTemplate": "Comparativa MX RESICO vs PFAE ({year} · {period})\nIngresos cobrados (sin IVA): {gross}\nGastos deducibles (PFAE): {exp}\n\nRESICO ({resicoRate}% directa): ISR {resicoIsr} · Neto {resicoNet}\nPFAE ({pfaeMarginal}% marginal / {pfaeEff}% ef.): ISR {pfaeIsr} · Neto {pfaeNet}\n\nResultado: {verdict}\nPunto de equilibrio en gastos: {breakeven}\nNota: Solo cálculo informativo local (SAT LISR 2025–2026). No incluye IVA ni IMSS.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Mexico SAT RESICO Personas Físicas (LISR Arts. 113-E / 113-F) vs
+// Persona Física con Actividad Empresarial y Profesional (PFAE, Arts. 106 / 152, Anexo 8 RMF 2025-2026).
+// All monetary amounts are computed in integer centavos (1 MXN = 100 centavos) for zero rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'MX',
+  taxYear: '2025-2026',
+  effectiveFrom: '2026-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'SAT México · LISR Arts. 113-E, 113-F, 106, 152 y Anexo 8 RMF 2025/2026',
+  officialUrl: 'https://www.sat.gob.mx/'
+});
+
+const RESICO_CAP_ANNUAL_CENTAVOS = 350_000_000; // MXN $3,500,000.00 / year
+const MAX_AMOUNT_CENTAVOS = 10_000_000_000; // MXN $100,000,000.00 safety ceiling
+const RESICO_B2B_WITHHOLD_BP = 125; // 1.25% Persona Moral retention (Art. 113-J LISR)
+const PFAE_PROF_WITHHOLD_BP = 1000; // 10.00% Persona Moral professional services retention (Art. 106 LISR)
+
+// Art. 113-E LISR: Monthly collected gross revenue (sin IVA), amounts in centavos, rates in basis points.
+const RESICO_MONTHLY_BRACKETS = Object.freeze([
+  Object.freeze({ upTo: 2_500_000, rateBp: 100 }),
+  Object.freeze({ upTo: 5_000_000, rateBp: 110 }),
+  Object.freeze({ upTo: 8_333_333, rateBp: 150 }),
+  Object.freeze({ upTo: 20_833_333, rateBp: 200 }),
+  Object.freeze({ upTo: 29_166_666, rateBp: 250 })
+]);
+
+// Art. 113-F LISR: Annual collected gross revenue (sin IVA), amounts in centavos, rates in basis points.
+const RESICO_ANNUAL_BRACKETS = Object.freeze([
+  Object.freeze({ upTo: 30_000_000, rateBp: 100 }),
+  Object.freeze({ upTo: 60_000_000, rateBp: 110 }),
+  Object.freeze({ upTo: 100_000_000, rateBp: 150 }),
+  Object.freeze({ upTo: 250_000_000, rateBp: 200 }),
+  Object.freeze({ upTo: 350_000_000, rateBp: 250 })
+]);
+
+// Anexo 8 RMF 2025 & 2026: PFAE progressive ISR tables (integer centavos & basis points).
+const PFAE_TABLES = Object.freeze({
+  '2025': Object.freeze({
+    monthly: Object.freeze([
+      Object.freeze({ limInf: 1, limSup: 74_604, cuotaFija: 0, rateBp: 192 }),
+      Object.freeze({ limInf: 74_605, limSup: 633_205, cuotaFija: 1_432, rateBp: 640 }),
+      Object.freeze({ limInf: 633_206, limSup: 1_112_801, cuotaFija: 37_183, rateBp: 1088 }),
+      Object.freeze({ limInf: 1_112_802, limSup: 1_293_582, cuotaFija: 89_363, rateBp: 1600 }),
+      Object.freeze({ limInf: 1_293_583, limSup: 1_548_771, cuotaFija: 118_288, rateBp: 1792 }),
+      Object.freeze({ limInf: 1_548_772, limSup: 3_123_649, cuotaFija: 164_018, rateBp: 2136 }),
+      Object.freeze({ limInf: 3_123_650, limSup: 4_923_300, cuotaFija: 500_412, rateBp: 2352 }),
+      Object.freeze({ limInf: 4_923_301, limSup: 9_399_390, cuotaFija: 923_689, rateBp: 3000 }),
+      Object.freeze({ limInf: 9_399_391, limSup: 12_532_520, cuotaFija: 2_266_517, rateBp: 3200 }),
+      Object.freeze({ limInf: 12_532_521, limSup: 37_597_561, cuotaFija: 3_269_118, rateBp: 3400 }),
+      Object.freeze({ limInf: 37_597_562, limSup: Infinity, cuotaFija: 11_791_232, rateBp: 3500 })
+    ]),
+    annual: Object.freeze([
+      Object.freeze({ limInf: 1, limSup: 895_249, cuotaFija: 0, rateBp: 192 }),
+      Object.freeze({ limInf: 895_250, limSup: 7_598_455, cuotaFija: 17_188, rateBp: 640 }),
+      Object.freeze({ limInf: 7_598_456, limSup: 13_353_607, cuotaFija: 446_194, rateBp: 1088 }),
+      Object.freeze({ limInf: 13_353_608, limSup: 15_522_980, cuotaFija: 1_072_355, rateBp: 1600 }),
+      Object.freeze({ limInf: 15_522_981, limSup: 18_585_257, cuotaFija: 1_419_454, rateBp: 1792 }),
+      Object.freeze({ limInf: 18_585_258, limSup: 37_483_788, cuotaFija: 1_968_213, rateBp: 2136 }),
+      Object.freeze({ limInf: 37_483_789, limSup: 59_079_599, cuotaFija: 6_004_940, rateBp: 2352 }),
+      Object.freeze({ limInf: 59_079_600, limSup: 112_792_684, cuotaFija: 11_084_274, rateBp: 3000 }),
+      Object.freeze({ limInf: 112_792_685, limSup: 150_390_246, cuotaFija: 27_198_199, rateBp: 3200 }),
+      Object.freeze({ limInf: 150_390_247, limSup: 451_170_737, cuotaFija: 39_229_417, rateBp: 3400 }),
+      Object.freeze({ limInf: 451_170_738, limSup: Infinity, cuotaFija: 141_494_785, rateBp: 3500 })
+    ])
+  }),
+  '2026': Object.freeze({
+    monthly: Object.freeze([
+      Object.freeze({ limInf: 1, limSup: 84_459, cuotaFija: 0, rateBp: 192 }),
+      Object.freeze({ limInf: 84_460, limSup: 716_851, cuotaFija: 1_622, rateBp: 640 }),
+      Object.freeze({ limInf: 716_852, limSup: 1_259_802, cuotaFija: 42_095, rateBp: 1088 }),
+      Object.freeze({ limInf: 1_259_803, limSup: 1_464_464, cuotaFija: 101_168, rateBp: 1600 }),
+      Object.freeze({ limInf: 1_464_465, limSup: 1_753_364, cuotaFija: 133_914, rateBp: 1792 }),
+      Object.freeze({ limInf: 1_753_365, limSup: 3_536_283, cuotaFija: 185_684, rateBp: 2136 }),
+      Object.freeze({ limInf: 3_536_284, limSup: 5_573_668, cuotaFija: 566_516, rateBp: 2352 }),
+      Object.freeze({ limInf: 5_573_669, limSup: 10_641_050, cuotaFija: 1_045_709, rateBp: 3000 }),
+      Object.freeze({ limInf: 10_641_051, limSup: 14_188_066, cuotaFija: 2_565_923, rateBp: 3200 }),
+      Object.freeze({ limInf: 14_188_067, limSup: 42_564_199, cuotaFija: 3_700_969, rateBp: 3400 }),
+      Object.freeze({ limInf: 42_564_200, limSup: Infinity, cuotaFija: 13_348_854, rateBp: 3500 })
+    ]),
+    annual: Object.freeze([
+      Object.freeze({ limInf: 1, limSup: 1_013_511, cuotaFija: 0, rateBp: 192 }),
+      Object.freeze({ limInf: 1_013_512, limSup: 8_602_211, cuotaFija: 19_459, rateBp: 640 }),
+      Object.freeze({ limInf: 8_602_212, limSup: 15_117_619, cuotaFija: 505_137, rateBp: 1088 }),
+      Object.freeze({ limInf: 15_117_620, limSup: 17_573_566, cuotaFija: 1_214_013, rateBp: 1600 }),
+      Object.freeze({ limInf: 17_573_567, limSup: 21_040_369, cuotaFija: 1_606_964, rateBp: 1792 }),
+      Object.freeze({ limInf: 21_040_370, limSup: 42_435_397, cuotaFija: 2_228_214, rateBp: 2136 }),
+      Object.freeze({ limInf: 42_435_398, limSup: 66_884_014, cuotaFija: 6_798_192, rateBp: 2352 }),
+      Object.freeze({ limInf: 66_884_015, limSup: 127_692_598, cuotaFija: 12_548_507, rateBp: 3000 }),
+      Object.freeze({ limInf: 127_692_599, limSup: 170_256_797, cuotaFija: 30_791_081, rateBp: 3200 }),
+      Object.freeze({ limInf: 170_256_798, limSup: 510_770_392, cuotaFija: 44_411_623, rateBp: 3400 }),
+      Object.freeze({ limInf: 510_770_393, limSup: Infinity, cuotaFija: 160_186_246, rateBp: 3500 })
+    ])
+  })
+});
+
+function parseIsoUtcMs(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function isLawReviewDue(now = new Date()) {
+  const dueMs = parseIsoUtcMs(LAW_META.reviewDue);
+  if (!Number.isFinite(dueMs)) return false;
+  const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return todayMs >= dueMs;
+}
+
+function toCentavos(mxnInput, fallbackMxn = 0) {
+  const n = Number(mxnInput);
+  if (!Number.isFinite(n)) return Math.round(fallbackMxn * 100);
+  const c = Math.round(n * 100);
+  return Math.min(MAX_AMOUNT_CENTAVOS, Math.max(0, c));
+}
+
+function clampCentavos(centavosInput, fallback = 0) {
+  const n = Number(centavosInput);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_AMOUNT_CENTAVOS, Math.max(0, Math.round(n)));
+}
+
+function clampPct(pctInput, fallback = 0) {
+  const n = Number(pctInput);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+
+function normalizeConfig(input = {}) {
+  const year = input.year === '2025' ? '2025' : '2026';
+  const period = input.period === 'annual' ? 'annual' : 'monthly';
+  const defaultGross = period === 'annual' ? 72_000_000 : 6_000_000;
+  const defaultExp = period === 'annual' ? 14_400_000 : 1_200_000;
+  const grossCentavos = input.grossCentavos != null
+    ? clampCentavos(input.grossCentavos, defaultGross)
+    : toCentavos(input.grossMxn, defaultGross / 100);
+  const expenseCentavos = input.expenseCentavos != null
+    ? clampCentavos(input.expenseCentavos, defaultExp)
+    : toCentavos(input.expenseMxn, defaultExp / 100);
+  const b2bSharePct = clampPct(input.b2bSharePct, 0);
+  const pfaeProfWithhold = Boolean(input.pfaeProfWithhold);
+  return { year, period, grossCentavos, expenseCentavos, b2bSharePct, pfaeProfWithhold };
+}
+
+function calculateResico(grossCentavosInput, period = 'monthly', b2bSharePct = 0) {
+  const grossCentavos = clampCentavos(grossCentavosInput, 0);
+  const isAnnual = period === 'annual';
+  const brackets = isAnnual ? RESICO_ANNUAL_BRACKETS : RESICO_MONTHLY_BRACKETS;
+  const annualizedCentavos = isAnnual ? grossCentavos : grossCentavos * 12;
+  const eligible = isAnnual
+    ? grossCentavos <= RESICO_CAP_ANNUAL_CENTAVOS
+    : grossCentavos <= RESICO_MONTHLY_BRACKETS[RESICO_MONTHLY_BRACKETS.length - 1].upTo;
+
+  let bracketIndex = brackets.length - 1;
+  for (let i = 0; i < brackets.length; i++) {
+    if (grossCentavos <= brackets[i].upTo) {
+      bracketIndex = i;
+      break;
+    }
+  }
+  const bracket = brackets[bracketIndex];
+  const rateBp = bracket.rateBp;
+  const isrCentavos = grossCentavos === 0 ? 0 : Math.round((grossCentavos * rateBp) / 10_000);
+  const share = clampPct(b2bSharePct, 0);
+  const b2bGrossCentavos = Math.round((grossCentavos * share) / 100);
+  const withheldCentavos = Math.round((b2bGrossCentavos * RESICO_B2B_WITHHOLD_BP) / 10_000);
+  const netPayableCentavos = isrCentavos - withheldCentavos;
+  const effectiveRatePct = grossCentavos > 0 ? (isrCentavos / grossCentavos) * 100 : 0;
+
+  return {
+    eligible,
+    period: isAnnual ? 'annual' : 'monthly',
+    bracketIndex,
+    rateBp,
+    ratePct: rateBp / 100,
+    grossCentavos,
+    annualizedCentavos,
+    capAnnualCentavos: RESICO_CAP_ANNUAL_CENTAVOS,
+    isrCentavos,
+    withheldCentavos,
+    netPayableCentavos,
+    effectiveRatePct
+  };
+}
+
+function calculatePfae(grossCentavosInput, expenseCentavosInput, year = '2026', period = 'monthly', b2bSharePct = 0, profWithhold = false) {
+  const grossCentavos = clampCentavos(grossCentavosInput, 0);
+  const expenseCentavos = clampCentavos(expenseCentavosInput, 0);
+  const y = year === '2025' ? '2025' : '2026';
+  const p = period === 'annual' ? 'annual' : 'monthly';
+  const table = PFAE_TABLES[y][p];
+
+  const taxableCentavos = Math.max(0, grossCentavos - expenseCentavos);
+  let bracketIndex = 0;
+  let isrCentavos = 0;
+  let cuotaFijaCentavos = 0;
+  let marginalRateBp = table[0].rateBp;
+  let excessCentavos = 0;
+  let marginalTaxCentavos = 0;
+
+  if (taxableCentavos > 0) {
+    for (let i = 0; i < table.length; i++) {
+      if (taxableCentavos <= table[i].limSup) {
+        bracketIndex = i;
+        break;
+      }
+    }
+    const row = table[bracketIndex];
+    cuotaFijaCentavos = row.cuotaFija;
+    marginalRateBp = row.rateBp;
+    excessCentavos = Math.max(0, taxableCentavos - row.limInf);
+    marginalTaxCentavos = Math.round((excessCentavos * marginalRateBp) / 10_000);
+    isrCentavos = cuotaFijaCentavos + marginalTaxCentavos;
+  }
+
+  const share = clampPct(b2bSharePct, 0);
+  const b2bGrossCentavos = Math.round((grossCentavos * share) / 100);
+  const withheldCentavos = profWithhold ? Math.round((b2bGrossCentavos * PFAE_PROF_WITHHOLD_BP) / 10_000) : 0;
+  const netPayableCentavos = isrCentavos - withheldCentavos;
+  const effectiveOnGrossPct = grossCentavos > 0 ? (isrCentavos / grossCentavos) * 100 : 0;
+  const effectiveOnProfitPct = taxableCentavos > 0 ? (isrCentavos / taxableCentavos) * 100 : 0;
+  const netAfterExpenseAndTaxCentavos = grossCentavos - expenseCentavos - isrCentavos;
+
+  return {
+    year: y,
+    period: p,
+    bracketIndex,
+    grossCentavos,
+    expenseCentavos,
+    taxableCentavos,
+    cuotaFijaCentavos,
+    excessCentavos,
+    marginalRateBp,
+    marginalRatePct: marginalRateBp / 100,
+    marginalTaxCentavos,
+    isrCentavos,
+    withheldCentavos,
+    netPayableCentavos,
+    effectiveOnGrossPct,
+    effectiveOnProfitPct,
+    netAfterExpenseAndTaxCentavos
+  };
+}
+
+function findBreakEvenExpenses(grossCentavosInput, year = '2026', period = 'monthly') {
+  const grossCentavos = clampCentavos(grossCentavosInput, 0);
+  if (grossCentavos <= 0) return { expenseCentavos: 0, ratioPct: 0 };
+  const resico = calculateResico(grossCentavos, period, 0);
+  const targetIsr = resico.isrCentavos;
+
+  // Binary search smallest deductible expense in [0, grossCentavos] where PFAE ISR <= RESICO ISR
+  const atZero = calculatePfae(grossCentavos, 0, year, period, 0, false).isrCentavos;
+  if (atZero <= targetIsr) return { expenseCentavos: 0, ratioPct: 0 };
+
+  let lo = 0;
+  let hi = grossCentavos;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const pfaeIsr = calculatePfae(grossCentavos, mid, year, period, 0, false).isrCentavos;
+    if (pfaeIsr <= targetIsr) hi = mid;
+    else lo = mid + 1;
+  }
+  return {
+    expenseCentavos: lo,
+    ratioPct: (lo / grossCentavos) * 100
+  };
+}
+
+function evaluateComparison(input) {
+  const config = normalizeConfig(input);
+  const resico = calculateResico(config.grossCentavos, config.period, config.b2bSharePct);
+  const pfae = calculatePfae(
+    config.grossCentavos,
+    config.expenseCentavos,
+    config.year,
+    config.period,
+    config.b2bSharePct,
+    config.pfaeProfWithhold
+  );
+
+  // Net cash kept after business expenses AND ISR (resico has 0 tax deduction for expenses, though cash outflow is still expenses + ISR)
+  const resicoNetCashCentavos = config.grossCentavos - config.expenseCentavos - resico.isrCentavos;
+  const pfaeNetCashCentavos = pfae.netAfterExpenseAndTaxCentavos;
+  const isrDiffCentavos = pfae.isrCentavos - resico.isrCentavos; // positive => RESICO saves this much
+
+  let winner = 'tie';
+  if (!resico.eligible) winner = 'pfae_required';
+  else if (isrDiffCentavos > 0) winner = 'resico';
+  else if (isrDiffCentavos < 0) winner = 'pfae';
+
+  const breakEven = findBreakEvenExpenses(config.grossCentavos, config.year, config.period);
+
+  return {
+    config,
+    resico: {
+      ...resico,
+      netCashCentavos: resicoNetCashCentavos
+    },
+    pfae,
+    winner,
+    savingsCentavos: Math.abs(isrDiffCentavos),
+    isrDiffCentavos,
+    breakEven
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    RESICO_CAP_ANNUAL_CENTAVOS,
+    MAX_AMOUNT_CENTAVOS,
+    RESICO_B2B_WITHHOLD_BP,
+    PFAE_PROF_WITHHOLD_BP,
+    RESICO_MONTHLY_BRACKETS,
+    RESICO_ANNUAL_BRACKETS,
+    PFAE_TABLES,
+    parseIsoUtcMs,
+    isLawReviewDue,
+    toCentavos,
+    clampCentavos,
+    clampPct,
+    normalizeConfig,
+    calculateResico,
+    calculatePfae,
+    findBreakEvenExpenses,
+    evaluateComparison
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'mx-resico-tax.language';
+const stateStorageKey = 'mx-resico-tax.state';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let toastTimer = 0;
+let undoHandler = null;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  if (undoBtn) undoBtn.hidden = true;
+  if (!toast) return;
+  toast.classList.remove('show', 'has-action');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (typeof options.onUndo === 'function' && undoBtn) {
+    undoHandler = options.onUndo;
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else {
+    undoHandler = null;
+    if (undoBtn) undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  const durationMs = options.durationMs || (undoHandler ? 4200 : 1900);
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (typeof fn === 'function') fn();
+  };
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:mx-resico-tax:v001:' + langStorageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function currentStrings() {
+  return messages[currentLang()] || messages.en;
+}
+
+const mxnFmt = (() => {
+  try {
+    return new Intl.NumberFormat('es-MX', {
+      style: 'currency',
+      currency: 'MXN',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  } catch {
+    return null;
+  }
+})();
+
+function formatMxn(centavos) {
+  const mxn = centavos / 100;
+  if (mxnFmt) return mxnFmt.format(mxn);
+  const abs = Math.abs(mxn).toFixed(2);
+  return (mxn < 0 ? '-$' : '$') + abs;
+}
+
+function formatPct(pct, decimals = 2) {
+  return pct.toFixed(decimals) + '%';
+}
+
+const DEFAULT_STATE = Object.freeze({
+  year: '2026',
+  period: 'monthly',
+  grossCentavos: 6_000_000,
+  expenseCentavos: 1_200_000,
+  b2bSharePct: 0,
+  pfaeProfWithhold: false,
+  tab: 'compare'
+});
+
+function parseHashState() {
+  try {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (!h || !h.includes('=')) return null;
+    const sp = new URLSearchParams(h);
+    if (!sp.has('g') && !sp.has('y') && !sp.has('p')) return null;
+    const year = sp.get('y') === '2025' ? '2025' : '2026';
+    const period = sp.get('p') === 'annual' ? 'annual' : 'monthly';
+    const gStr = sp.get('g');
+    const eStr = sp.get('e');
+    const bStr = sp.get('b');
+    const grossMxn = gStr !== null && gStr !== '' ? Number(gStr) : NaN;
+    const expMxn = eStr !== null && eStr !== '' ? Number(eStr) : NaN;
+    const b2b = bStr !== null && bStr !== '' ? Number(bStr) : NaN;
+    const pw = sp.get('pw') === '1';
+    return normalizeConfig({
+      year,
+      period,
+      grossMxn: Number.isFinite(grossMxn) ? grossMxn : (period === 'annual' ? 720000 : 60000),
+      expenseMxn: Number.isFinite(expMxn) ? expMxn : (period === 'annual' ? 144000 : 12000),
+      b2bSharePct: Number.isFinite(b2b) ? b2b : 0,
+      pfaeProfWithhold: pw
+    });
+  } catch {
+    return null;
+  }
+}
+
+function loadInitialState() {
+  const fromHash = parseHashState();
+  if (fromHash) return { ...fromHash, tab: 'compare' };
+  try {
+    const raw = localStorage.getItem('archive:mx-resico-tax:v001:' + stateStorageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const cfg = normalizeConfig(parsed);
+        return { ...cfg, tab: parsed.tab === 'brackets' ? 'brackets' : 'compare' };
+      }
+    }
+  } catch {}
+  return { ...DEFAULT_STATE };
+}
+
+let state = loadInitialState();
+
+function persistState() {
+  try {
+    localStorage.setItem('archive:mx-resico-tax:v001:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function buildShareUrl() {
+  if (!/^https?:$/.test(location.protocol)) return '';
+  const base = location.origin + location.pathname;
+  const params = new URLSearchParams({
+    y: state.year,
+    p: state.period,
+    g: String(Math.round(state.grossCentavos / 100)),
+    e: String(Math.round(state.expenseCentavos / 100)),
+    b: String(state.b2bSharePct),
+    pw: state.pfaeProfWithhold ? '1' : '0'
+  });
+  return `${base}#${params.toString()}`;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+const PRESETS = {
+  monthly: [
+    { label: '$25k', centavos: 2_500_000 },
+    { label: '$50k', centavos: 5_000_000 },
+    { label: '$83k', centavos: 8_333_300 },
+    { label: '$150k', centavos: 15_000_000 },
+    { label: '$250k', centavos: 25_000_000 }
+  ],
+  annual: [
+    { label: '$300k', centavos: 30_000_000 },
+    { label: '$600k', centavos: 60_000_000 },
+    { label: '$1M', centavos: 100_000_000 },
+    { label: '$2M', centavos: 200_000_000 },
+    { label: '$3.5M', centavos: 350_000_000 }
+  ]
+};
+
+function renderPresetChips() {
+  const host = el('grossPresets');
+  if (!host) return;
+  host.replaceChildren();
+  const list = PRESETS[state.period] || PRESETS.monthly;
+  for (const item of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.textContent = item.label;
+    btn.setAttribute('aria-pressed', String(state.grossCentavos === item.centavos));
+    btn.addEventListener('click', () => {
+      state.grossCentavos = item.centavos;
+      el('grossInput').value = String(item.centavos / 100);
+      persistState();
+      render();
+    });
+    host.append(btn);
+  }
+}
+
+function renderTables(result) {
+  const t = currentStrings();
+  const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
+
+  el('resicoTableTitle').textContent = t.resicoTableTitle.replaceAll('{period}', periodLabel);
+  el('pfaeTableTitle').textContent = t.pfaeTableTitle
+    .replaceAll('{year}', state.year)
+    .replaceAll('{period}', periodLabel);
+
+  const resicoBody = el('resicoTableBody');
+  resicoBody.replaceChildren();
+  const resicoRows = state.period === 'annual' ? RESICO_ANNUAL_BRACKETS : RESICO_MONTHLY_BRACKETS;
+  resicoRows.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    if (result.resico.eligible && result.resico.bracketIndex === idx) tr.className = 'is-active';
+    const tdLimit = document.createElement('td');
+    tdLimit.textContent = formatMxn(row.upTo);
+    const tdRate = document.createElement('td');
+    tdRate.className = 'r';
+    tdRate.textContent = formatPct(row.rateBp / 100);
+    tr.append(tdLimit, tdRate);
+    resicoBody.append(tr);
+  });
+
+  const pfaeBody = el('pfaeTableBody');
+  pfaeBody.replaceChildren();
+  const pfaeRows = PFAE_TABLES[state.year][state.period];
+  pfaeRows.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    if (result.pfae.taxableCentavos > 0 && result.pfae.bracketIndex === idx) tr.className = 'is-active';
+    const tdRange = document.createElement('td');
+    const supLabel = Number.isFinite(row.limSup) ? formatMxn(row.limSup) : t.andUp;
+    tdRange.textContent = `${formatMxn(row.limInf)} – ${supLabel}`;
+    const tdFixed = document.createElement('td');
+    tdFixed.className = 'r';
+    tdFixed.textContent = formatMxn(row.cuotaFija);
+    const tdRate = document.createElement('td');
+    tdRate.className = 'r';
+    tdRate.textContent = formatPct(row.rateBp / 100);
+    tr.append(tdRange, tdFixed, tdRate);
+    pfaeBody.append(tr);
+  });
+}
+
+function renderVisualBars(resicoIsr, pfaeIsr, eligible) {
+  const maxTrack = 300;
+  const maxIsr = Math.max(resicoIsr, pfaeIsr, 1);
+  const resicoW = eligible && resicoIsr > 0 ? Math.max(6, Math.round((resicoIsr / maxIsr) * maxTrack)) : 0;
+  const pfaeW = pfaeIsr > 0 ? Math.max(6, Math.round((pfaeIsr / maxIsr) * maxTrack)) : 0;
+  const rBar = el('svgResicoBar');
+  const pBar = el('svgPfaeBar');
+  if (rBar) rBar.setAttribute('width', String(resicoW));
+  if (pBar) pBar.setAttribute('width', String(pfaeW));
+}
+
+function buildVerdictText(result, t) {
+  const unit = state.period === 'annual' ? t.unitYr : t.unitMo;
+  if (result.winner === 'pfae_required') return t.verdictOverCap;
+  if (result.winner === 'resico') {
+    return t.verdictResico
+      .replaceAll('{savings}', formatMxn(result.savingsCentavos))
+      .replaceAll('{unit}', unit);
+  }
+  if (result.winner === 'pfae') {
+    return t.verdictPfae
+      .replaceAll('{savings}', formatMxn(result.savingsCentavos))
+      .replaceAll('{unit}', unit);
+  }
+  return t.verdictTie
+    .replaceAll('{isr}', formatMxn(result.resico.isrCentavos))
+    .replaceAll('{unit}', unit);
+}
+
+function render() {
+  const t = currentStrings();
+  const result = evaluateComparison(state);
+
+  // Law reviewDue warning banner (R130 / R196)
+  const reviewBanner = el('reviewBanner');
+  if (reviewBanner) {
+    const due = isLawReviewDue();
+    reviewBanner.hidden = !due;
+    if (due) {
+      const currentYr = new Date().getUTCFullYear();
+      el('reviewBannerText').textContent = t.reviewWarning.replaceAll('{year}', String(currentYr));
+    }
+  }
+
+  // Tabs state
+  const showBrackets = state.tab === 'brackets';
+  el('tabCompare').setAttribute('aria-selected', String(!showBrackets));
+  el('tabBrackets').setAttribute('aria-selected', String(showBrackets));
+  el('compareWorkspace').hidden = showBrackets;
+  el('panelBrackets').hidden = !showBrackets;
+
+  // Toggle buttons pressed state
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.year));
+  }
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
+  }
+
+  // Expense percentage note & active chip
+  const expRatioPct = state.grossCentavos > 0 ? (state.expenseCentavos / state.grossCentavos) * 100 : 0;
+  el('expenseRatioNote').textContent = t.expenseRatioNote
+    .replaceAll('{pct}', expRatioPct.toFixed(1))
+    .replaceAll('{profit}', formatMxn(result.pfae.taxableCentavos));
+
+  for (const chip of document.querySelectorAll('[data-exp-pct]')) {
+    const pctVal = Number(chip.dataset.expPct);
+    const targetExp = Math.round((state.grossCentavos * pctVal) / 100);
+    chip.setAttribute('aria-pressed', String(state.grossCentavos > 0 && Math.abs(state.expenseCentavos - targetExp) <= 100));
+  }
+
+  renderPresetChips();
+
+  // Period / year badge & eligibility pill
+  const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
+  el('periodYearTag').textContent = `${state.year} · ${periodLabel}`;
+  const badge = el('verdictBadge');
+  badge.textContent = result.resico.eligible ? t.pillEligible : t.pillOverCap;
+  badge.classList.toggle('is-warn', !result.resico.eligible);
+
+  // Verdict headline & break-even note
+  el('verdictHeadline').textContent = buildVerdictText(result, t);
+  if (!result.resico.eligible) {
+    el('breakevenNote').textContent = t.breakevenOverCap.replaceAll('{annual}', formatMxn(result.resico.annualizedCentavos));
+  } else if (state.grossCentavos === 0) {
+    el('breakevenNote').textContent = t.breakevenZero;
+  } else {
+    el('breakevenNote').textContent = t.breakevenOk
+      .replaceAll('{pct}', result.breakEven.ratioPct.toFixed(1))
+      .replaceAll('{amount}', formatMxn(result.breakEven.expenseCentavos));
+  }
+
+  // RESICO card
+  const cardResico = el('cardResico');
+  const cardPfae = el('cardPfae');
+  cardResico.classList.toggle('is-winner', result.winner === 'resico');
+  cardResico.classList.toggle('is-ineligible', !result.resico.eligible);
+  cardPfae.classList.toggle('is-winner', result.winner === 'pfae' || result.winner === 'pfae_required');
+
+  el('resicoIsrOut').textContent = result.resico.eligible ? formatMxn(result.resico.isrCentavos) : '—';
+  el('resicoRateTag').textContent = result.resico.eligible
+    ? t.rowRateResico.replaceAll('{pct}', result.resico.ratePct.toFixed(2))
+    : t.resicoIneligibleTag;
+  el('resicoBaseOut').textContent = formatMxn(result.resico.grossCentavos);
+  el('resicoEffOut').textContent = result.resico.eligible ? formatPct(result.resico.effectiveRatePct) : '—';
+  el('resicoNetOut').textContent = result.resico.eligible ? formatMxn(result.resico.netCashCentavos) : '—';
+  el('resicoNoteOut').textContent = result.resico.eligible ? t.resicoDeductionNote : t.resicoIneligibleTag;
+
+  const showResicoWithheld = result.resico.eligible && state.b2bSharePct > 0;
+  el('resicoWithheldRow').hidden = !showResicoWithheld;
+  el('resicoPayableRow').hidden = !showResicoWithheld;
+  if (showResicoWithheld) {
+    el('resicoWithheldOut').textContent = formatMxn(result.resico.withheldCentavos);
+    const isCredit = result.resico.netPayableCentavos < 0;
+    el('resicoPayableLabel').textContent = isCredit ? t.rowRefund : t.rowPayable;
+    el('resicoPayableOut').textContent = formatMxn(Math.abs(result.resico.netPayableCentavos));
+  }
+
+  // PFAE card
+  el('pfaeSubOut').textContent = t.pfaeSub.replaceAll('{year}', state.year);
+  el('pfaeIsrOut').textContent = formatMxn(result.pfae.isrCentavos);
+  el('pfaeRateTag').textContent = t.rowRatePfae.replaceAll('{pct}', result.pfae.marginalRatePct.toFixed(2));
+  el('pfaeBaseOut').textContent = formatMxn(result.pfae.taxableCentavos);
+  el('pfaeEffOut').textContent = formatPct(result.pfae.effectiveOnGrossPct);
+  el('pfaeNetOut').textContent = formatMxn(result.pfae.netAfterExpenseAndTaxCentavos);
+  el('pfaeBracketNote').textContent = result.pfae.taxableCentavos > 0
+    ? `${t.colFixed}: ${formatMxn(result.pfae.cuotaFijaCentavos)} + ${formatPct(result.pfae.marginalRatePct)}`
+    : `${t.rowBase}: $0.00`;
+
+  const showPfaeWithheld = state.b2bSharePct > 0 && state.pfaeProfWithhold;
+  el('pfaeWithheldRow').hidden = !showPfaeWithheld;
+  el('pfaePayableRow').hidden = !showPfaeWithheld;
+  if (showPfaeWithheld) {
+    el('pfaeWithheldOut').textContent = formatMxn(result.pfae.withheldCentavos);
+    const isCredit = result.pfae.netPayableCentavos < 0;
+    el('pfaePayableLabel').textContent = isCredit ? t.rowRefund : t.rowPayable;
+    el('pfaePayableOut').textContent = formatMxn(Math.abs(result.pfae.netPayableCentavos));
+  }
+
+  renderVisualBars(result.resico.isrCentavos, result.pfae.isrCentavos, result.resico.eligible);
+  renderTables(result);
+}
+
+function syncInputsFromState() {
+  el('grossInput').value = String(state.grossCentavos / 100);
+  el('expenseInput').value = String(state.expenseCentavos / 100);
+  el('b2bInput').value = String(state.b2bSharePct);
+  el('pfaeProfCheck').checked = Boolean(state.pfaeProfWithhold);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'mx-resico-tax', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:mx-resico-tax:v001:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:mx-resico-tax:v001:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+
+// Tabs
+el('tabCompare').onclick = () => {
+  state.tab = 'compare';
+  persistState();
+  render();
+};
+el('tabBrackets').onclick = () => {
+  state.tab = 'brackets';
+  persistState();
+  render();
+};
+
+// Year & period toggles
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state.year = btn.dataset.year === '2025' ? '2025' : '2026';
+    persistState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-period]')) {
+  btn.onclick = () => {
+    const nextPeriod = btn.dataset.period === 'annual' ? 'annual' : 'monthly';
+    if (nextPeriod !== state.period) {
+      if (nextPeriod === 'annual') {
+        state.grossCentavos = clampCentavos(state.grossCentavos * 12);
+        state.expenseCentavos = clampCentavos(state.expenseCentavos * 12);
+      } else {
+        state.grossCentavos = clampCentavos(Math.round(state.grossCentavos / 12));
+        state.expenseCentavos = clampCentavos(Math.round(state.expenseCentavos / 12));
+      }
+      state.period = nextPeriod;
+      syncInputsFromState();
+      persistState();
+      render();
+    }
+  };
+}
+
+// Numeric inputs (in-place oninput so mobile keyboard stays open)
+el('grossInput').addEventListener('input', e => {
+  const raw = e.target.value;
+  if (raw === '') {
+    state.grossCentavos = 0;
+  } else {
+    state.grossCentavos = toCentavos(raw, state.grossCentavos / 100);
+  }
+  persistState();
+  render();
+});
+
+el('expenseInput').addEventListener('input', e => {
+  const raw = e.target.value;
+  if (raw === '') {
+    state.expenseCentavos = 0;
+  } else {
+    state.expenseCentavos = toCentavos(raw, state.expenseCentavos / 100);
+  }
+  persistState();
+  render();
+});
+
+for (const chip of document.querySelectorAll('[data-exp-pct]')) {
+  chip.onclick = () => {
+    const pct = Number(chip.dataset.expPct);
+    state.expenseCentavos = clampCentavos(Math.round((state.grossCentavos * pct) / 100));
+    el('expenseInput').value = String(state.expenseCentavos / 100);
+    persistState();
+    render();
+  };
+}
+
+el('b2bInput').addEventListener('input', e => {
+  state.b2bSharePct = clampPct(e.target.value, 0);
+  persistState();
+  render();
+});
+
+el('pfaeProfCheck').addEventListener('change', e => {
+  state.pfaeProfWithhold = Boolean(e.target.checked);
+  persistState();
+  render();
+});
+
+el('loadSampleBtn').onclick = () => {
+  const prev = { ...state };
+  state.period = 'monthly';
+  state.grossCentavos = 6_000_000;
+  state.expenseCentavos = 1_200_000;
+  state.b2bSharePct = 0;
+  state.pfaeProfWithhold = false;
+  syncInputsFromState();
+  persistState();
+  render();
+  showToast(currentStrings().sampleLoaded, {
+    onUndo: () => {
+      state = prev;
+      syncInputsFromState();
+      persistState();
+      render();
+    }
+  });
+};
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  state.grossCentavos = 0;
+  state.expenseCentavos = 0;
+  state.b2bSharePct = 0;
+  state.pfaeProfWithhold = false;
+  syncInputsFromState();
+  persistState();
+  render();
+  showToast(currentStrings().resetDone, {
+    onUndo: () => {
+      state = prev;
+      syncInputsFromState();
+      persistState();
+      render();
+    }
+  });
+};
+
+el('copySummaryBtn').onclick = async () => {
+  const t = currentStrings();
+  const result = evaluateComparison(state);
+  const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
+  const verdict = buildVerdictText(result, t);
+  const breakeven = result.resico.eligible
+    ? `${result.breakEven.ratioPct.toFixed(1)}% (${formatMxn(result.breakEven.expenseCentavos)})`
+    : t.pillOverCap;
+  const report = t.reportTemplate
+    .replaceAll('{year}', state.year)
+    .replaceAll('{period}', periodLabel)
+    .replaceAll('{gross}', formatMxn(state.grossCentavos))
+    .replaceAll('{exp}', formatMxn(state.expenseCentavos))
+    .replaceAll('{resicoRate}', result.resico.eligible ? result.resico.ratePct.toFixed(2) : 'N/A')
+    .replaceAll('{resicoIsr}', result.resico.eligible ? formatMxn(result.resico.isrCentavos) : 'N/A')
+    .replaceAll('{resicoNet}', result.resico.eligible ? formatMxn(result.resico.netCashCentavos) : 'N/A')
+    .replaceAll('{pfaeMarginal}', result.pfae.marginalRatePct.toFixed(2))
+    .replaceAll('{pfaeEff}', result.pfae.effectiveOnGrossPct.toFixed(2))
+    .replaceAll('{pfaeIsr}', formatMxn(result.pfae.isrCentavos))
+    .replaceAll('{pfaeNet}', formatMxn(result.pfae.netAfterExpenseAndTaxCentavos))
+    .replaceAll('{verdict}', verdict)
+    .replaceAll('{breakeven}', breakeven);
+  const ok = await copyText(report);
+  showToast(ok ? t.copied : t.copyFailed);
+};
+
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+el('shareBtn').onclick = async () => {
+  const t = currentStrings();
+  const result = evaluateComparison(state);
+  const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
+  const verdict = buildVerdictText(result, t);
+  const url = buildShareUrl();
+  const line = t.shareSummaryLine
+    .replaceAll('{year}', state.year)
+    .replaceAll('{period}', periodLabel)
+    .replaceAll('{gross}', formatMxn(state.grossCentavos))
+    .replaceAll('{exp}', formatMxn(state.expenseCentavos))
+    .replaceAll('{resicoIsr}', result.resico.eligible ? formatMxn(result.resico.isrCentavos) : 'N/A')
+    .replaceAll('{resicoRate}', result.resico.eligible ? result.resico.ratePct.toFixed(2) : 'N/A')
+    .replaceAll('{pfaeIsr}', formatMxn(result.pfae.isrCentavos))
+    .replaceAll('{pfaeEff}', result.pfae.effectiveOnGrossPct.toFixed(2))
+    .replaceAll('{verdict}', verdict);
+  const payload = url ? `${line}\n${url}` : line;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(url ? { title: t.appTitle, text: line, url } : { title: t.appTitle, text: line });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(payload);
+  showToast(ok ? t.shareCopied : t.shareFailed);
+};
+
+syncInputsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'mx-resico-tax-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
