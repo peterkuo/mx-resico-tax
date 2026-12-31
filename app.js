@@ -3,6 +3,7 @@
 const el = id => document.getElementById(id);
 const langStorageKey = 'mx-resico-tax.language';
 const stateStorageKey = 'mx-resico-tax.state';
+const stateV2StorageKey = 'mx-resico-tax.state.v2';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -101,6 +102,102 @@ const DEFAULT_STATE = Object.freeze({
   tab: 'compare'
 });
 
+function isValidPersistedV1(obj) {
+  return Boolean(
+    obj &&
+    typeof obj === 'object' &&
+    !Array.isArray(obj) &&
+    (obj.year === undefined || obj.year === '2025' || obj.year === '2026') &&
+    (obj.period === undefined || obj.period === 'monthly' || obj.period === 'annual') &&
+    (obj.grossCentavos === undefined || (Number.isSafeInteger(obj.grossCentavos) && obj.grossCentavos >= 0 && obj.grossCentavos <= MAX_AMOUNT_CENTAVOS)) &&
+    (obj.expenseCentavos === undefined || (Number.isSafeInteger(obj.expenseCentavos) && obj.expenseCentavos >= 0 && obj.expenseCentavos <= MAX_AMOUNT_CENTAVOS)) &&
+    (obj.b2bSharePct === undefined || (Number.isSafeInteger(obj.b2bSharePct) && obj.b2bSharePct >= 0 && obj.b2bSharePct <= 100))
+  );
+}
+
+function isValidV2State(s) {
+  return Boolean(
+    s &&
+    typeof s === 'object' &&
+    !Array.isArray(s) &&
+    s.schemaVersion === 2 &&
+    (s.year === '2025' || s.year === '2026') &&
+    (s.period === 'monthly' || s.period === 'annual') &&
+    Number.isSafeInteger(s.grossCentavos) && s.grossCentavos >= 0 && s.grossCentavos <= MAX_AMOUNT_CENTAVOS &&
+    Number.isSafeInteger(s.expenseCentavos) && s.expenseCentavos >= 0 && s.expenseCentavos <= MAX_AMOUNT_CENTAVOS &&
+    Number.isSafeInteger(s.b2bSharePct) && s.b2bSharePct >= 0 && s.b2bSharePct <= 100 &&
+    typeof s.pfaeProfWithhold === 'boolean' &&
+    (s.tab === 'compare' || s.tab === 'brackets')
+  );
+}
+
+function toV2State(src) {
+  const cfg = normalizeConfig(src || DEFAULT_STATE);
+  return {
+    schemaVersion: 2,
+    year: cfg.year,
+    period: cfg.period,
+    grossCentavos: cfg.grossCentavos,
+    expenseCentavos: cfg.expenseCentavos,
+    b2bSharePct: cfg.b2bSharePct,
+    pfaeProfWithhold: cfg.pfaeProfWithhold,
+    tab: src?.tab === 'brackets' ? 'brackets' : 'compare'
+  };
+}
+
+function projectV2ToV1(v2) {
+  return {
+    lossless: true,
+    v1State: {
+      year: v2.year,
+      period: v2.period,
+      grossCentavos: v2.grossCentavos,
+      expenseCentavos: v2.expenseCentavos,
+      b2bSharePct: v2.b2bSharePct,
+      pfaeProfWithhold: v2.pfaeProfWithhold,
+      tab: v2.tab
+    }
+  };
+}
+
+const stateStore = CalculatorKit.createRevisionSafeStorage({
+  appId: 'mx-resico-tax',
+  legacyKey: stateStorageKey,
+  v2Key: stateV2StorageKey,
+  targetSchemaVersion: 2,
+  defaultState: toV2State(DEFAULT_STATE),
+  validateV2: isValidV2State,
+  transformV1ToV2(v1) {
+    if (!isValidPersistedV1(v1)) return null;
+    return toV2State(v1);
+  },
+  projectV2ToV1
+});
+
+function parseStrictMoney(raw) {
+  return CalculatorKit.parseStrictInputNumber(String(raw ?? ''), {
+    digits: 2,
+    decimal: '.',
+    group: ',',
+    allowGrouping: true,
+    signed: false,
+    min: 0n,
+    max: BigInt(MAX_AMOUNT_CENTAVOS)
+  });
+}
+
+function parseStrictPct(raw) {
+  return CalculatorKit.parseStrictInputNumber(String(raw ?? ''), {
+    digits: 0,
+    decimal: '.',
+    group: ',',
+    allowGrouping: false,
+    signed: false,
+    min: 0n,
+    max: 100n
+  });
+}
+
 function parseHashState() {
   try {
     const h = (location.hash || '').replace(/^#/, '');
@@ -109,21 +206,39 @@ function parseHashState() {
     if (!sp.has('g') && !sp.has('y') && !sp.has('p')) return null;
     const year = sp.get('y') === '2025' ? '2025' : '2026';
     const period = sp.get('p') === 'annual' ? 'annual' : 'monthly';
-    const gStr = sp.get('g');
-    const eStr = sp.get('e');
-    const bStr = sp.get('b');
-    const grossMxn = gStr !== null && gStr !== '' ? Number(gStr) : NaN;
-    const expMxn = eStr !== null && eStr !== '' ? Number(eStr) : NaN;
-    const b2b = bStr !== null && bStr !== '' ? Number(bStr) : NaN;
-    const pw = sp.get('pw') === '1';
-    return normalizeConfig({
+    const defG = period === 'annual' ? 72_000_000 : 6_000_000;
+    const defE = period === 'annual' ? 14_400_000 : 1_200_000;
+
+    let grossCentavos = defG;
+    if (sp.has('g')) {
+      const pg = parseStrictMoney(sp.get('g'));
+      if (pg.status !== 'ok') return null;
+      grossCentavos = Number(pg.value);
+    }
+
+    let expenseCentavos = defE;
+    if (sp.has('e')) {
+      const pe = parseStrictMoney(sp.get('e'));
+      if (pe.status !== 'ok') return null;
+      expenseCentavos = Number(pe.value);
+    }
+
+    let b2bSharePct = 0;
+    if (sp.has('b')) {
+      const pb = parseStrictPct(sp.get('b'));
+      if (pb.status !== 'ok') return null;
+      b2bSharePct = Number(pb.value);
+    }
+
+    return {
       year,
       period,
-      grossMxn: Number.isFinite(grossMxn) ? grossMxn : (period === 'annual' ? 720000 : 60000),
-      expenseMxn: Number.isFinite(expMxn) ? expMxn : (period === 'annual' ? 144000 : 12000),
-      b2bSharePct: Number.isFinite(b2b) ? b2b : 0,
-      pfaeProfWithhold: pw
-    });
+      grossCentavos,
+      expenseCentavos,
+      b2bSharePct,
+      pfaeProfWithhold: sp.get('pw') === '1',
+      tab: 'compare'
+    };
   } catch {
     return null;
   }
@@ -131,15 +246,19 @@ function parseHashState() {
 
 function loadInitialState() {
   const fromHash = parseHashState();
-  if (fromHash) return { ...fromHash, tab: 'compare' };
+  if (fromHash) return fromHash;
   try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        const cfg = normalizeConfig(parsed);
-        return { ...cfg, tab: parsed.tab === 'brackets' ? 'brackets' : 'compare' };
-      }
+    const loaded = stateStore.load();
+    if (loaded?.state && isValidV2State(loaded.state)) {
+      return {
+        year: loaded.state.year,
+        period: loaded.state.period,
+        grossCentavos: loaded.state.grossCentavos,
+        expenseCentavos: loaded.state.expenseCentavos,
+        b2bSharePct: loaded.state.b2bSharePct,
+        pfaeProfWithhold: loaded.state.pfaeProfWithhold,
+        tab: loaded.state.tab
+      };
     }
   } catch {}
   return { ...DEFAULT_STATE };
@@ -147,10 +266,67 @@ function loadInitialState() {
 
 let state = loadInitialState();
 
+function minorToInputStr(centavos) {
+  return CalculatorKit.formatMinorToDecimalString(BigInt(centavos), 2, '.').replace(/\.00$/, '');
+}
+
+let rawDrafts = {
+  grossMxn: minorToInputStr(state.grossCentavos),
+  expenseMxn: minorToInputStr(state.expenseCentavos),
+  b2bSharePct: String(state.b2bSharePct)
+};
+
+let badInputFlags = {
+  grossMxn: false,
+  expenseMxn: false,
+  b2bSharePct: false
+};
+
 function persistState() {
   try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(state));
+    stateStore.save(toV2State(state));
   } catch {}
+}
+
+function validateDrafts() {
+  const grossRes = badInputFlags.grossMxn
+    ? { status: 'invalid', value: null, reason: 'bad-input' }
+    : parseStrictMoney(rawDrafts.grossMxn);
+  const expenseRes = badInputFlags.expenseMxn
+    ? { status: 'invalid', value: null, reason: 'bad-input' }
+    : parseStrictMoney(rawDrafts.expenseMxn);
+  const b2bRes = badInputFlags.b2bSharePct
+    ? { status: 'invalid', value: null, reason: 'bad-input' }
+    : parseStrictPct(rawDrafts.b2bSharePct);
+  const valid = grossRes.status === 'ok' && expenseRes.status === 'ok' && b2bRes.status === 'ok';
+  return { grossRes, expenseRes, b2bRes, valid };
+}
+
+function setFieldAlert(inputId, alertId, isInvalid, messageText) {
+  const field = el(inputId);
+  const alertEl = el(alertId);
+  const box = field?.closest?.('.input-box');
+  if (box) box.classList.toggle('is-invalid', isInvalid);
+  if (field) {
+    if (isInvalid) {
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-errormessage', alertId);
+    } else {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-errormessage');
+    }
+  }
+  if (alertEl) {
+    alertEl.hidden = !isInvalid;
+    alertEl.textContent = isInvalid ? messageText : '';
+  }
+}
+
+function setExportActionsEnabled(enabled) {
+  for (const id of ['shareBtn', 'copySummaryBtn', 'printBtn']) {
+    const btn = el(id);
+    if (btn) btn.disabled = !enabled;
+  }
 }
 
 function buildShareUrl() {
@@ -159,8 +335,8 @@ function buildShareUrl() {
   const params = new URLSearchParams({
     y: state.year,
     p: state.period,
-    g: String(Math.round(state.grossCentavos / 100)),
-    e: String(Math.round(state.expenseCentavos / 100)),
+    g: minorToInputStr(state.grossCentavos),
+    e: minorToInputStr(state.expenseCentavos),
     b: String(state.b2bSharePct),
     pw: state.pfaeProfWithhold ? '1' : '0'
   });
@@ -207,7 +383,7 @@ const PRESETS = {
   ]
 };
 
-function renderPresetChips() {
+function renderPresetChips(validDrafts) {
   const host = el('grossPresets');
   if (!host) return;
   host.replaceChildren();
@@ -217,10 +393,12 @@ function renderPresetChips() {
     btn.type = 'button';
     btn.className = 'chip-btn';
     btn.textContent = item.label;
-    btn.setAttribute('aria-pressed', String(state.grossCentavos === item.centavos));
+    btn.setAttribute('aria-pressed', String(validDrafts && state.grossCentavos === item.centavos));
     btn.addEventListener('click', () => {
       state.grossCentavos = item.centavos;
-      el('grossInput').value = String(item.centavos / 100);
+      rawDrafts.grossMxn = minorToInputStr(item.centavos);
+      badInputFlags.grossMxn = false;
+      el('grossInput').value = rawDrafts.grossMxn;
       persistState();
       render();
     });
@@ -242,7 +420,7 @@ function renderTables(result) {
   const resicoRows = state.period === 'annual' ? RESICO_ANNUAL_BRACKETS : RESICO_MONTHLY_BRACKETS;
   resicoRows.forEach((row, idx) => {
     const tr = document.createElement('tr');
-    if (result.resico.eligible && result.resico.bracketIndex === idx) tr.className = 'is-active';
+    if (result && result.resico.eligible && result.resico.bracketIndex === idx) tr.className = 'is-active';
     const tdLimit = document.createElement('td');
     tdLimit.textContent = formatMxn(row.upTo);
     const tdRate = document.createElement('td');
@@ -257,7 +435,7 @@ function renderTables(result) {
   const pfaeRows = PFAE_TABLES[state.year][state.period];
   pfaeRows.forEach((row, idx) => {
     const tr = document.createElement('tr');
-    if (result.pfae.taxableCentavos > 0 && result.pfae.bracketIndex === idx) tr.className = 'is-active';
+    if (result && result.pfae.taxableCentavos > 0 && result.pfae.bracketIndex === idx) tr.className = 'is-active';
     const tdRange = document.createElement('td');
     const supLabel = Number.isFinite(row.limSup) ? formatMxn(row.limSup) : t.andUp;
     tdRange.textContent = `${formatMxn(row.limInf)} – ${supLabel}`;
@@ -303,7 +481,6 @@ function buildVerdictText(result, t) {
 
 function render() {
   const t = currentStrings();
-  const result = evaluateComparison(state);
 
   // Law reviewDue warning banner (R130 / R196)
   const reviewBanner = el('reviewBanner');
@@ -331,6 +508,68 @@ function render() {
     btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
   }
 
+  const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
+  el('periodYearTag').textContent = `${state.year} · ${periodLabel}`;
+
+  // Validate drafts strictly via calculator-kit before committing or rendering outputs
+  const drafts = validateDrafts();
+  setFieldAlert('grossInput', 'grossAlert', drafts.grossRes.status !== 'ok', t.errGrossInvalid);
+  setFieldAlert('expenseInput', 'expenseAlert', drafts.expenseRes.status !== 'ok', t.errExpenseInvalid);
+  setFieldAlert('b2bInput', 'b2bAlert', drafts.b2bRes.status !== 'ok', t.errB2bInvalid);
+
+  renderPresetChips(drafts.valid);
+
+  if (!drafts.valid) {
+    setExportActionsEnabled(false);
+    el('verdictHeadline').textContent = t.invalidDraftVerdict;
+    el('breakevenNote').textContent = t.invalidDraftNote;
+    const badge = el('verdictBadge');
+    badge.textContent = t.regionBadge;
+    badge.classList.add('is-warn');
+    el('cardResico').classList.remove('is-winner', 'is-ineligible');
+    el('cardPfae').classList.remove('is-winner');
+    el('expenseRatioNote').textContent = '—';
+    for (const chip of document.querySelectorAll('[data-exp-pct]')) {
+      chip.setAttribute('aria-pressed', 'false');
+    }
+    CalculatorKit.retractDerivedOutputs([
+      'resicoIsrOut', 'resicoRateTag', 'resicoBaseOut', 'resicoEffOut',
+      'resicoWithheldOut', 'resicoPayableOut', 'resicoNetOut',
+      'pfaeIsrOut', 'pfaeRateTag', 'pfaeBaseOut', 'pfaeEffOut',
+      'pfaeWithheldOut', 'pfaePayableOut', 'pfaeNetOut', 'pfaeBracketNote'
+    ]);
+    renderVisualBars(0, 0, false);
+    renderTables(null);
+    return;
+  }
+
+  // Strictly evaluate through calculator-kit engine
+  const strictRes = evaluateStrict({
+    period: state.period,
+    grossMxn: rawDrafts.grossMxn.trim(),
+    expenseMxn: rawDrafts.expenseMxn.trim(),
+    b2bSharePct: rawDrafts.b2bSharePct.trim(),
+    pfaeProfWithhold: Boolean(state.pfaeProfWithhold)
+  }, state.year);
+
+  if (!strictRes.actionsAllowed || !strictRes.snapshot) {
+    setExportActionsEnabled(false);
+    el('verdictHeadline').textContent = t.invalidDraftVerdict;
+    el('breakevenNote').textContent = t.invalidDraftNote;
+    CalculatorKit.retractDerivedOutputs([
+      'resicoIsrOut', 'resicoRateTag', 'resicoBaseOut', 'resicoEffOut',
+      'resicoWithheldOut', 'resicoPayableOut', 'resicoNetOut',
+      'pfaeIsrOut', 'pfaeRateTag', 'pfaeBaseOut', 'pfaeEffOut',
+      'pfaeWithheldOut', 'pfaePayableOut', 'pfaeNetOut', 'pfaeBracketNote'
+    ]);
+    renderVisualBars(0, 0, false);
+    renderTables(null);
+    return;
+  }
+
+  setExportActionsEnabled(true);
+  const result = evaluateComparison(state);
+
   // Expense percentage note & active chip
   const expRatioPct = state.grossCentavos > 0 ? (state.expenseCentavos / state.grossCentavos) * 100 : 0;
   el('expenseRatioNote').textContent = t.expenseRatioNote
@@ -343,11 +582,7 @@ function render() {
     chip.setAttribute('aria-pressed', String(state.grossCentavos > 0 && Math.abs(state.expenseCentavos - targetExp) <= 100));
   }
 
-  renderPresetChips();
-
-  // Period / year badge & eligibility pill
-  const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
-  el('periodYearTag').textContent = `${state.year} · ${periodLabel}`;
+  // Eligibility pill
   const badge = el('verdictBadge');
   badge.textContent = result.resico.eligible ? t.pillEligible : t.pillOverCap;
   badge.classList.toggle('is-warn', !result.resico.eligible);
@@ -416,9 +651,15 @@ function render() {
 }
 
 function syncInputsFromState() {
-  el('grossInput').value = String(state.grossCentavos / 100);
-  el('expenseInput').value = String(state.expenseCentavos / 100);
-  el('b2bInput').value = String(state.b2bSharePct);
+  rawDrafts.grossMxn = minorToInputStr(state.grossCentavos);
+  rawDrafts.expenseMxn = minorToInputStr(state.expenseCentavos);
+  rawDrafts.b2bSharePct = String(state.b2bSharePct);
+  badInputFlags.grossMxn = false;
+  badInputFlags.expenseMxn = false;
+  badInputFlags.b2bSharePct = false;
+  el('grossInput').value = rawDrafts.grossMxn;
+  el('expenseInput').value = rawDrafts.expenseMxn;
+  el('b2bInput').value = rawDrafts.b2bSharePct;
   el('pfaeProfCheck').checked = Boolean(state.pfaeProfWithhold);
 }
 
@@ -491,57 +732,80 @@ for (const btn of document.querySelectorAll('[data-period]')) {
   btn.onclick = () => {
     const nextPeriod = btn.dataset.period === 'annual' ? 'annual' : 'monthly';
     if (nextPeriod !== state.period) {
-      if (nextPeriod === 'annual') {
-        state.grossCentavos = clampCentavos(state.grossCentavos * 12);
-        state.expenseCentavos = clampCentavos(state.expenseCentavos * 12);
-      } else {
-        state.grossCentavos = clampCentavos(Math.round(state.grossCentavos / 12));
-        state.expenseCentavos = clampCentavos(Math.round(state.expenseCentavos / 12));
-      }
+      const drafts = validateDrafts();
       state.period = nextPeriod;
-      syncInputsFromState();
+      if (drafts.grossRes.status === 'ok') {
+        state.grossCentavos = nextPeriod === 'annual'
+          ? clampCentavos(state.grossCentavos * 12)
+          : clampCentavos(Math.round(state.grossCentavos / 12));
+        rawDrafts.grossMxn = minorToInputStr(state.grossCentavos);
+        badInputFlags.grossMxn = false;
+        el('grossInput').value = rawDrafts.grossMxn;
+      }
+      if (drafts.expenseRes.status === 'ok') {
+        state.expenseCentavos = nextPeriod === 'annual'
+          ? clampCentavos(state.expenseCentavos * 12)
+          : clampCentavos(Math.round(state.expenseCentavos / 12));
+        rawDrafts.expenseMxn = minorToInputStr(state.expenseCentavos);
+        badInputFlags.expenseMxn = false;
+        el('expenseInput').value = rawDrafts.expenseMxn;
+      }
       persistState();
       render();
     }
   };
 }
 
-// Numeric inputs (in-place oninput so mobile keyboard stays open)
+// Numeric inputs: preserve raw invalid drafts outside saved state and retract derived outputs.
 el('grossInput').addEventListener('input', e => {
-  const raw = e.target.value;
-  if (raw === '') {
-    state.grossCentavos = 0;
-  } else {
-    state.grossCentavos = toCentavos(raw, state.grossCentavos / 100);
+  rawDrafts.grossMxn = e.target.value;
+  badInputFlags.grossMxn = Boolean(e.target.validity?.badInput);
+  if (!badInputFlags.grossMxn) {
+    const parsed = parseStrictMoney(rawDrafts.grossMxn);
+    if (parsed.status === 'ok') {
+      state.grossCentavos = Number(parsed.value);
+      persistState();
+    }
   }
-  persistState();
   render();
 });
 
 el('expenseInput').addEventListener('input', e => {
-  const raw = e.target.value;
-  if (raw === '') {
-    state.expenseCentavos = 0;
-  } else {
-    state.expenseCentavos = toCentavos(raw, state.expenseCentavos / 100);
+  rawDrafts.expenseMxn = e.target.value;
+  badInputFlags.expenseMxn = Boolean(e.target.validity?.badInput);
+  if (!badInputFlags.expenseMxn) {
+    const parsed = parseStrictMoney(rawDrafts.expenseMxn);
+    if (parsed.status === 'ok') {
+      state.expenseCentavos = Number(parsed.value);
+      persistState();
+    }
   }
-  persistState();
   render();
 });
 
 for (const chip of document.querySelectorAll('[data-exp-pct]')) {
   chip.onclick = () => {
     const pct = Number(chip.dataset.expPct);
-    state.expenseCentavos = clampCentavos(Math.round((state.grossCentavos * pct) / 100));
-    el('expenseInput').value = String(state.expenseCentavos / 100);
+    const target = clampCentavos(Math.round((state.grossCentavos * pct) / 100));
+    state.expenseCentavos = target;
+    rawDrafts.expenseMxn = minorToInputStr(target);
+    badInputFlags.expenseMxn = false;
+    el('expenseInput').value = rawDrafts.expenseMxn;
     persistState();
     render();
   };
 }
 
 el('b2bInput').addEventListener('input', e => {
-  state.b2bSharePct = clampPct(e.target.value, 0);
-  persistState();
+  rawDrafts.b2bSharePct = e.target.value;
+  badInputFlags.b2bSharePct = Boolean(e.target.validity?.badInput);
+  if (!badInputFlags.b2bSharePct) {
+    const parsed = parseStrictPct(rawDrafts.b2bSharePct);
+    if (parsed.status === 'ok') {
+      state.b2bSharePct = Number(parsed.value);
+      persistState();
+    }
+  }
   render();
 });
 
@@ -591,6 +855,7 @@ el('resetBtn').onclick = () => {
 };
 
 el('copySummaryBtn').onclick = async () => {
+  if (!validateDrafts().valid) return;
   const t = currentStrings();
   const result = evaluateComparison(state);
   const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
@@ -617,10 +882,12 @@ el('copySummaryBtn').onclick = async () => {
 };
 
 el('printBtn').onclick = () => {
+  if (!validateDrafts().valid) return;
   if (typeof window.print === 'function') window.print();
 };
 
 el('shareBtn').onclick = async () => {
+  if (!validateDrafts().valid) return;
   const t = currentStrings();
   const result = evaluateComparison(state);
   const periodLabel = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;

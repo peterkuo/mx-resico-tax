@@ -67,3 +67,27 @@
 - **正式網址**：https://peterkuo.github.io/mx-resico-tax/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs mx-resico-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002 `calculator-kit` A 軌同位取代與無損遷移（2027-01-01）
+
+- **版本**：`v002 · Beta`（自 `origin/main` 的 `v001` 依 `prepare-preview.mjs` 進版；本機 `60e3d19` `LAW-SPEC.md` R0 雙核一併帶上）。
+- **核心換代**：
+  - 由 `tools/calculator-kit/descriptor.json`（含 `mx-resico-2025`／`mx-resico-2026` 雙 `ruleSets`、`tier.whole`、`lookup.range`、`compare.cost` 與精確封閉解損益兩平反推）與獨立 `tools/oracles/index.json`（15 組）編譯產出 16 份自足單倉產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）。
+  - `calc.js` 改為零公式重複之相容轉接層，保留完整匯出介面（`LAW_META`、`PFAE_TABLES`、`RESICO_*`、`calculateResico`、`calculatePfae`、`findBreakEvenExpenses`、`evaluateComparison`）並新增 `evaluateStrict`。
+  - `reviewDue` 維持 `2027-01-01`（不因換代自動順延；`Date.UTC` 跨入 2027-01-01 UTC 後自動顯示 `#reviewBanner` 黃條並維持開放試算）。
+  - `sw.js` 補收 `./calc-kit.js` 與 `./calc-descriptor.js`；`offline.html` 已重建一致並通過 `fixedHTML()` 隔離檢查。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：Repo/Pages/PWA manifest（保留 `scope: "./"`、`start_url: "./"`、未改 `id`）、`MX Only`／`es`+`en`（R127 `#language` 置「？」彈窗）、18 語 `directory-names.json`、雙導流（`#moreApps` 在「？」底部、`#shareBtn` 在主頁）、RESICO 1–2.5% 月／年與 `$3.5M/yr`（月均 floor `$291,666.66`）上限、PFAE 2025/2026 Anexo 8 11 階表、B2B 1.25%/10% 扣繳與 Saldo a favor、年／月切換、預設籌碼、Sample/Reset Toast Undo、SAT Tables 頁籤與 A4 列印。
+  - `improved`：
+    - 完整吸收既有未提交 `v002` 候選增量 **`MX-RESICO-TAX-P2-001`**（移除舊補丁之雙重跳脫正則與 `display:none` 崩塌）：`app.js` 改以 `CalculatorKit.parseStrictInputNumber` 與 `validity.badInput` 嚴格攔截 `#grossInput`、`#expenseInput`、`#b2bInput` 負值／空值／錯小數／超界草稿，原地保留輸入、顯示雙語 `role="alert"`、將衍生輸出撤回為 `—` 並停用 `#shareBtn`/`#copySummaryBtn`/`#printBtn`，修正或點預設籌碼立即恢復。
+    - `app.js` 改用 `CalculatorKit.createRevisionSafeStorage`（`mx-resico-tax.state` → `mx-resico-tax.state.v2`，含無損 `projectV2ToV1` 鏡像回寫）與嚴格 `#hash` 驗證；完成「舊版存檔 → 升級 v2 → 修改 → 回退修改 v1 → 再升級 v2」雙向演練與損壞 `v2` 保留測試。
+    - `style.css` 修正 R202 列印 `[hidden]` 保護（移除 `@media screen` 限縮，改於 `@media print` 保留 `[hidden] { display:none !important; }` 並顯露 `#compareWorkspace`／`#panelBrackets`）。
+  - `corrected`：舊版 `findBreakEvenExpenses()` 二分搜尋在 SAT Anexo 8 RMF 2025/2026 三處負向縫隙（`cuotaFija` 較前階 `maxAtSup` 低 1–2 分）會高估 3–6 分；新 DAG 封閉解求得真正最小達標費用，3 處代表點已入帳 `tools/oracles/index.json`。
+- **驗收結果（全綠）**：
+  - `check-law-spec.mjs mx-resico-tax --require-r0-verified`：`ok: true`（`R0-VERIFIED`，2 官網來源、5 抽驗、2 稽核紀錄）
+  - 三方對拍（舊 `calc.js` 快照 × 新 `CalculatorKit` × 獨立 15 組 Oracle）：`2,395` 組（`2,383` 雙引擎完全一致、`15/15` Oracle 驗證、`9` 組舊版縫隙修正（含 3 代表 Oracle 與 ±1 分鄰點）、`0` 退步、`0` 雙錯、`7,185/7,185` 不變量全過）
+  - `node --test tools/verify.mjs`：`21/21 PASS`
+  - `node tools/verify-calc-app.mjs mx-resico-tax --require-law-spec --smoke`：`ok: true`（16/16 產物位元組一致、15 Oracles、8 R230 探針、`stability-lint --strict` 0 error / 0 warn、`stability-smoke` 8/8 gates）
+  - CDP 5 張截圖（桌機 `1280×800` `shRatio=1.00` `headerH=46px`、手機 `390×844` `shRatio=1.61` `minBtnSize=44px`、橫屏、離線 `file://`、A4 列印）與負收入 `-500` 撤回實測：`overflow=false`、獨立自評 **`95 / 100`**（0 P0 / 0 P1）。
+- **共通規範觀察（因本案尚未 `audit.mjs enroll`，改於回覆與此交接檔記錄供總控轉呈）**：建議 `tools/calculator-kit/testing/mutation-test.mjs` 的 `M14-missing-r230-capability-probe` 改依 app 實際 `capabilities` 動態挑選可移除探針（未用 `solve.monotoneLinear` 的 App 不會有 `r230Probes.inverses`）。
+- **待發布 / 後續**：已完成 `v002` 提交、`tools/publish.mjs` 封存 `v001` 並推送 `origin/main`（見 Git 紀錄）與 `publish-app.mjs mx-resico-tax --sync --queue` 投遞 `directory-queue`。轉正式版前仍須補齊 18 語系 UI 與 5 角色黑盒假人驗貨。

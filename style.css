@@ -17,9 +17,7 @@
 }
 
 * { box-sizing: border-box }
-@media screen {
-  [hidden] { display: none !important; }
-}
+[hidden] { display: none !important; }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 32px }
@@ -825,7 +823,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   @page { size: A4; margin: 14mm; }
   body { background: #fff; padding: 0; display: block; color: #000; }
   main { width: 100%; max-width: none; }
-  [hidden]:not(#compareWorkspace):not(#panelBrackets) { display: none !important; }
+  [hidden] { display: none !important; }
   #help, .view-tabs, .action-row, .chip-row, .utility-row, .adv-box, dialog, #toast { display: none !important; }
   #compareWorkspace, #panelBrackets { display: block !important; }
   .workspace { display: block !important; }
@@ -833,4 +831,21 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   .card { border-color: #bbb; background: #fff; break-inside: avoid; }
   .brackets-panel { margin-top: 12px; }
   .brackets-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.input-box.is-invalid {
+  border-color: #a62626;
+  background: #fdf4f4;
+}
+
+.field-alert {
+  color: #9e1f1f;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }

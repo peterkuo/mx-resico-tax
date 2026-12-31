@@ -1,0 +1,706 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "mx-resico-tax",
+  "cases": [
+    {
+      "id": "MX-LAW-SPEC-20K-B2C",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "docs/LAW-SPEC.md#spot-check-1"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "20000",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoRateBp": "100",
+        "resicoIsrMinor": "20000",
+        "resicoWithheldMinor": "0",
+        "resicoNetPayableFloorMinor": "20000"
+      },
+      "derivation": [
+        "20,000.00 MXN <= 25,000.00 MXN monthly bracket -> 1.00% direct rate (Art. 113-E LISR)",
+        "grossIsr = 20,000.00 * 0.01 = 200.00 MXN (20,000 centavos)",
+        "pmRetention = 0 -> netPayable = 200.00 MXN (20,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-LAW-SPEC-40K-B2C",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "docs/LAW-SPEC.md#spot-check-2"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "40000",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoRateBp": "110",
+        "resicoIsrMinor": "44000",
+        "resicoWithheldMinor": "0",
+        "resicoNetPayableFloorMinor": "44000"
+      },
+      "derivation": [
+        "25,000.01 <= 40,000.00 <= 50,000.00 -> 1.10% direct rate (Art. 113-E LISR)",
+        "grossIsr = 40,000.00 * 0.011 = 440.00 MXN (44,000 centavos)",
+        "pmRetention = 0 -> netPayable = 440.00 MXN (44,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-LAW-SPEC-80K-B2C",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "docs/LAW-SPEC.md#spot-check-3"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "80000",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoRateBp": "150",
+        "resicoIsrMinor": "120000",
+        "resicoWithheldMinor": "0",
+        "resicoNetPayableFloorMinor": "120000"
+      },
+      "derivation": [
+        "50,000.01 <= 80,000.00 <= 83,333.33 -> 1.50% direct rate (Art. 113-E LISR)",
+        "grossIsr = 80,000.00 * 0.015 = 1,200.00 MXN (120,000 centavos)",
+        "pmRetention = 0 -> netPayable = 1,200.00 MXN (120,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-LAW-SPEC-100K-PM",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S2:LISR-113-J",
+        "docs/LAW-SPEC.md#spot-check-4"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "100000",
+        "expenseMxn": "0",
+        "b2bSharePct": "100",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoRateBp": "200",
+        "resicoIsrMinor": "200000",
+        "resicoWithheldMinor": "125000",
+        "resicoNetPayableMinor": "75000",
+        "resicoNetPayableFloorMinor": "75000"
+      },
+      "derivation": [
+        "83,333.34 <= 100,000.00 <= 208,333.33 -> 2.00% direct rate (Art. 113-E LISR)",
+        "grossIsr = 100,000.00 * 0.02 = 2,000.00 MXN (200,000 centavos)",
+        "pmRetention (Art. 113-J, 1.25%) = 100,000.00 * 0.0125 = 1,250.00 MXN (125,000 centavos)",
+        "netPayable = 2,000.00 - 1,250.00 = 750.00 MXN (75,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-LAW-SPEC-250K-B2C",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "docs/LAW-SPEC.md#spot-check-5"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "250000",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoRateBp": "250",
+        "resicoIsrMinor": "625000",
+        "resicoWithheldMinor": "0",
+        "resicoNetPayableFloorMinor": "625000"
+      },
+      "derivation": [
+        "208,333.34 <= 250,000.00 <= 291,666.66 -> 2.50% direct rate (Art. 113-E LISR)",
+        "grossIsr = 250,000.00 * 0.025 = 6,250.00 MXN (625,000 centavos)",
+        "pmRetention = 0 -> netPayable = 6,250.00 MXN (625,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-RESICO-20K-B2B-CREDIT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S2:LISR-113-E-113-J"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "20000",
+        "expenseMxn": "0",
+        "b2bSharePct": "100",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoIsrMinor": "20000",
+        "resicoWithheldMinor": "25000",
+        "resicoNetPayableMinor": "-5000",
+        "resicoNetPayableFloorMinor": "0"
+      },
+      "derivation": [
+        "grossIsr = 20,000.00 * 1.00% = 200.00 MXN (20,000 centavos)",
+        "pmRetention = 20,000.00 * 1.25% = 250.00 MXN (25,000 centavos)",
+        "signed netPayable = 200.00 - 250.00 = -50.00 MXN (-5,000 centavos Saldo a favor); floor payable = 0"
+      ]
+    },
+    {
+      "id": "MX-RESICO-ANNUAL-CAP-ELIGIBLE",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "S2:LISR-113-F"
+      ],
+      "input": {
+        "period": "annual",
+        "grossMxn": "3500000",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoRateBp": "250",
+        "resicoIsrMinor": "8750000"
+      },
+      "derivation": [
+        "Annual revenue exactly 3,500,000.00 MXN meets Art. 113-F ceiling -> eligible = true",
+        "3,500,000.00 * 2.50% = 87,500.00 MXN (8,750,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-RESICO-ANNUAL-CAP-EXCEEDED",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "S2:LISR-113-F"
+      ],
+      "input": {
+        "period": "annual",
+        "grossMxn": "3500000.01",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": false,
+        "winnerCode": "pfae_required"
+      },
+      "derivation": [
+        "Annual revenue 3,500,000.01 MXN exceeds 3,500,000.00 MXN ceiling by 1 centavo",
+        "RESICO ineligible -> winnerCode = pfae_required"
+      ]
+    },
+    {
+      "id": "MX-COMPARE-RESICO-60K-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "SAT:Anexo-8-RMF-2026"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "60000",
+        "expenseMxn": "12000",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoIsrMinor": "90000",
+        "pfaeTaxableMinor": "4800000",
+        "pfaeMarginalRateBp": "2352",
+        "pfaeIsrMinor": "863742",
+        "winnerCode": "resico",
+        "savingsMinor": "773742",
+        "breakEvenExpenseMinor": "4842841"
+      },
+      "derivation": [
+        "RESICO (60,000.00 @ 1.50%) = 900.00 MXN (90,000 centavos)",
+        "PFAE profit = 60,000 - 12,000 = 48,000.00 MXN -> Anexo 8 RMF 2026 row 7 (limInf 35,362.84, cuotaFija 5,665.16, 23.52%)",
+        "excess = 48,000.00 - 35,362.84 = 12,637.16 MXN; marginal = round2(12,637.16 * 0.2352) = 2,972.26 MXN",
+        "pfaeIsr = 5,665.16 + 2,972.26 = 8,637.42 MXN (863,742 centavos); RESICO saves 7,737.42 MXN",
+        "Break-even (row 3: limInf 7,168.52, cuotaFija 420.95, 10.88%): maxExcess = floor((47,905*10,000 + 4,999) / 1,088) = 440,307 -> maxTaxable = 1,157,159 (MXN 11,571.59) -> breakEvenExpense = 6,000,000 - 1,157,159 = 4,842,841 (MXN 48,428.41)"
+      ]
+    },
+    {
+      "id": "MX-COMPARE-PFAE-BEATS-RESICO-60K-90PCT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026",
+        "SAT:Anexo-8-RMF-2026"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "60000",
+        "expenseMxn": "54000",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoIsrMinor": "90000",
+        "pfaeTaxableMinor": "600000",
+        "pfaeIsrMinor": "34617",
+        "winnerCode": "pfae",
+        "savingsMinor": "55383"
+      },
+      "derivation": [
+        "RESICO (60,000.00 @ 1.50%) = 900.00 MXN (90,000 centavos)",
+        "PFAE profit = 60,000 - 54,000 = 6,000.00 MXN -> row 2 (limInf 844.60, cuotaFija 16.22, 6.40%)",
+        "excess = 6,000.00 - 844.60 = 5,155.40 MXN; marginal = round2(5,155.40 * 0.064) = 329.95 MXN -> pfaeIsr = 16.22 + 329.95 = 346.17 MXN (34,617 centavos); savings = 900.00 - 346.17 = 553.83 MXN (55,383 centavos)"
+      ]
+    },
+    {
+      "id": "MX-PFAE-2025-ANNUAL-PROFWITHHOLD",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "SAT:Anexo-8-RMF-2025",
+        "S2:LISR-106"
+      ],
+      "input": {
+        "period": "annual",
+        "grossMxn": "720000",
+        "expenseMxn": "144000",
+        "b2bSharePct": "100",
+        "pfaeProfWithhold": true
+      },
+      "expected": {
+        "pfaeTaxableMinor": "57600000",
+        "pfaeWithheldMinor": "7200000",
+        "pfaeMarginalRateBp": "2352"
+      },
+      "derivation": [
+        "2025 annual Anexo 8 RMF: taxable = 720,000 - 144,000 = 576,000.00 MXN (57,600,000 centavos)",
+        "Falls in 2025 annual row 7 (374,837.89 - 590,795.99, 23.52% marginal rate)",
+        "10% professional services B2B withholding on 720,000.00 = 72,000.00 MXN (7,200,000 centavos)"
+      ]
+    },
+    {
+      "id": "MX-ZERO-GROSS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1:SAT-RESICO-2026"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossMxn": "0",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": true,
+        "resicoIsrMinor": "0",
+        "pfaeIsrMinor": "0",
+        "winnerCode": "tie",
+        "savingsMinor": "0",
+        "breakEvenExpenseMinor": "0"
+      },
+      "derivation": [
+        "Zero gross revenue -> both RESICO ISR and PFAE ISR are 0.00 MXN -> tie, savings = 0, break-even = 0"
+      ]
+    },
+    {
+      "id": "MX-SEAM-2025-ANNUAL-11084274",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "SAT:Anexo-8-RMF-2025"
+      ],
+      "input": {
+        "period": "annual",
+        "grossMxn": "4433709.60",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": false,
+        "resicoIsrMinor": "11084274",
+        "breakEvenExpenseMinor": "384291359"
+      },
+      "derivation": [
+        "Legacy binary search hit non-monotone Anexo 8 row 6/7 seam (maxAtSup 11,084,275 > next cuotaFija 11,084,274) and over-estimated break-even by 3 centavos.",
+        "Closed-form inverse in row 7 (limInf 59,079,600, cuotaFija 11,084,274, 30%): maxTaxable = 59,079,601 -> breakEvenExpense = 443,370,960 - 59,079,601 = 384,291,359 (corrected)."
+      ]
+    },
+    {
+      "id": "MX-SEAM-2025-ANNUAL-39229417",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "SAT:Anexo-8-RMF-2025"
+      ],
+      "input": {
+        "period": "annual",
+        "grossMxn": "15691766.80",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": false,
+        "resicoIsrMinor": "39229417",
+        "breakEvenExpenseMinor": "1418786432"
+      },
+      "derivation": [
+        "Legacy binary search hit non-monotone Anexo 8 row 8/9 seam (maxAtSup 39,229,419 > next cuotaFija 39,229,417) and over-estimated break-even by 6 centavos.",
+        "Closed-form inverse in row 9 (limInf 150,390,247, cuotaFija 39,229,417, 34%): maxTaxable = 150,390,248 -> breakEvenExpense = 1,569,176,680 - 150,390,248 = 1,418,786,432 (corrected)."
+      ]
+    },
+    {
+      "id": "MX-SEAM-2026-ANNUAL-30791081",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-resico-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "SAT:Anexo-8-RMF-2026"
+      ],
+      "input": {
+        "period": "annual",
+        "grossMxn": "12316432.40",
+        "expenseMxn": "0",
+        "b2bSharePct": "0",
+        "pfaeProfWithhold": false
+      },
+      "expected": {
+        "resicoEligible": false,
+        "resicoIsrMinor": "30791081",
+        "breakEvenExpenseMinor": "1103950640"
+      },
+      "derivation": [
+        "Legacy binary search hit non-monotone Anexo 8 row 7/8 seam (maxAtSup 30,791,082 > next cuotaFija 30,791,081) and over-estimated break-even by 4 centavos.",
+        "Closed-form inverse in row 8 (limInf 127,692,599, cuotaFija 30,791,081, 32%): maxTaxable = 127,692,600 -> breakEvenExpense = 1,231,643,240 - 127,692,600 = 1,103,950,640 (corrected)."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "MX-RESICO-AMOUNT-001: Non-negative MXN with dot decimal, 2 centavos, comma grouping, up to 100,000,000.00",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "10000000000",
+      "grouped": [
+        "60,000.00",
+        6000000
+      ],
+      "extra": [
+        [
+          "25,000.01",
+          2500001
+        ],
+        [
+          "60000,50",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100000000.00",
+          10000000000
+        ],
+        [
+          "100000000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "grossField": {
+        "basis": "MX-RESICO-FIELD-GROSS-001: Invalid/negative/empty gross retracts resicoIsrMinor (fixes MX-RESICO-TAX-P2-001) and recovers",
+        "field": "grossMxn",
+        "outputId": "resicoIsrMinor",
+        "evaluationDate": "2026-01-01",
+        "valid": [
+          "60000",
+          90000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-500",
+            null
+          ],
+          [
+            "60000,50",
+            null
+          ],
+          [
+            "100000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "40000",
+            44000
+          ]
+        ]
+      },
+      "expenseField": {
+        "basis": "MX-RESICO-FIELD-EXPENSE-001: Invalid/negative deductible expense retracts pfaeIsrMinor and recovers",
+        "field": "expenseMxn",
+        "outputId": "pfaeIsrMinor",
+        "evaluationDate": "2026-01-01",
+        "valid": [
+          "12000",
+          863742
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.234",
+            null
+          ],
+          [
+            "60000",
+            0
+          ]
+        ]
+      },
+      "b2bShareField": {
+        "basis": "MX-RESICO-FIELD-B2B-001: Out-of-range or fractional B2B percentage retracts resicoWithheldMinor and recovers",
+        "field": "b2bSharePct",
+        "outputId": "resicoWithheldMinor",
+        "evaluationDate": "2026-01-01",
+        "valid": [
+          "100",
+          75000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "101",
+            null
+          ],
+          [
+            "50.5",
+            null
+          ],
+          [
+            "0",
+            0
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "resicoMonthlyRateStep": {
+        "basis": "MX-RESICO-BOUNDARY-25K: Art. 113-E 1.00% -> 1.10% step at MXN 25,000.00 / 25,000.01",
+        "field": "grossMxn",
+        "outputId": "resicoRateBp",
+        "evaluationDate": "2026-01-01",
+        "before": [
+          {
+            "period": "monthly",
+            "grossMxn": "25000.00"
+          },
+          100
+        ],
+        "at": [
+          {
+            "period": "monthly",
+            "grossMxn": "25000.01"
+          },
+          110
+        ],
+        "after": [
+          {
+            "period": "monthly",
+            "grossMxn": "50000.01"
+          },
+          150
+        ]
+      },
+      "resicoAnnualCapBoundary": {
+        "basis": "MX-RESICO-BOUNDARY-CAP-3P5M: Art. 113-F annual cap eligible at MXN 3,500,000.00, ineligible at 3,500,000.01",
+        "field": "grossMxn",
+        "outputId": "resicoEligible",
+        "evaluationDate": "2026-01-01",
+        "before": [
+          {
+            "period": "annual",
+            "grossMxn": "3499999.99"
+          },
+          true
+        ],
+        "at": [
+          {
+            "period": "annual",
+            "grossMxn": "3500000.00"
+          },
+          true
+        ],
+        "after": [
+          {
+            "period": "annual",
+            "grossMxn": "3500000.01"
+          },
+          false
+        ]
+      },
+      "lawYearRuleSetSwitch": {
+        "basis": "MX-PFAE-BOUNDARY-2025-2026: Anexo 8 RMF 2025 vs 2026 switch shifts monthly bracket 1/2 threshold (746.04 vs 844.59)",
+        "field": "grossMxn",
+        "outputId": "pfaeMarginalRateBp",
+        "before": [
+          {
+            "period": "monthly",
+            "grossMxn": "800",
+            "expenseMxn": "0",
+            "evaluationDate": "2025-12-31"
+          },
+          640
+        ],
+        "at": [
+          {
+            "period": "monthly",
+            "grossMxn": "800",
+            "expenseMxn": "0",
+            "evaluationDate": "2026-01-01"
+          },
+          192
+        ],
+        "after": [
+          {
+            "period": "monthly",
+            "grossMxn": "844.60",
+            "expenseMxn": "0",
+            "evaluationDate": "2026-01-01"
+          },
+          640
+        ]
+      }
+    },
+    "comparisons": {
+      "resicoVsPfaeCrossover": {
+        "basis": "MX-COMPARE-CROSSOVER-001: RESICO cheaper at 20% exp, PFAE cheaper at 90% exp, crossover near break-even",
+        "field": "expenseMxn",
+        "outputId": "isrCompare",
+        "evaluationDate": "2026-01-01",
+        "quotes": [
+          {
+            "input": {
+              "period": "monthly",
+              "grossMxn": "60000",
+              "expenseMxn": "12000"
+            },
+            "totals": [
+              90000,
+              863742
+            ]
+          },
+          {
+            "input": {
+              "period": "monthly",
+              "grossMxn": "60000",
+              "expenseMxn": "48428.41"
+            },
+            "totals": [
+              90000,
+              90000
+            ]
+          },
+          {
+            "input": {
+              "period": "monthly",
+              "grossMxn": "60000",
+              "expenseMxn": "54000"
+            },
+            "totals": [
+              90000,
+              34617
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

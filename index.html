@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -174,6 +176,7 @@
               <input id="grossInput" type="number" inputmode="decimal" min="0" max="100000000" step="100" size="1" value="60000" dir="ltr">
               <span class="suffix" dir="ltr">MXN</span>
             </div>
+            <small id="grossAlert" class="field-alert" role="alert" hidden></small>
             <div id="grossPresets" class="chip-row" role="group" aria-label="Revenue presets"></div>
           </div>
 
@@ -184,6 +187,7 @@
               <input id="expenseInput" type="number" inputmode="decimal" min="0" max="100000000" step="100" size="1" value="12000" dir="ltr">
               <span class="suffix" dir="ltr">MXN</span>
             </div>
+            <small id="expenseAlert" class="field-alert" role="alert" hidden></small>
             <small id="expenseRatioNote" class="muted num"></small>
             <div id="expensePresets" class="chip-row" role="group" aria-label="Expense ratio presets">
               <button type="button" class="chip-btn" data-exp-pct="0">0%</button>
@@ -203,6 +207,7 @@
                   <input id="b2bInput" type="number" inputmode="numeric" min="0" max="100" step="5" size="1" value="0" dir="ltr">
                   <span class="suffix" dir="ltr">%</span>
                 </div>
+                <small id="b2bAlert" class="field-alert" role="alert" hidden></small>
               </div>
               <label class="check-line">
                 <input id="pfaeProfCheck" type="checkbox">

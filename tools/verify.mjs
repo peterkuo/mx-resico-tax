@@ -10,6 +10,8 @@ import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const calc = createRequire(import.meta.url)('../calc.js');
+const CalculatorKit = createRequire(import.meta.url)('../calc-kit.js');
+const CalculatorDescriptor = createRequire(import.meta.url)('../calc-descriptor.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -429,5 +431,115 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
+  }
+});
+
+test('calculator-kit descriptor, 15 independent Oracles, 1,000+ invariants, retraction, and rollback drill', () => {
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  const diskDescriptor = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  assert.deepEqual(diskDescriptor, CalculatorDescriptor);
+  assert.equal(oracleDoc.appId, 'mx-resico-tax');
+  assert.ok(oracleDoc.cases.length >= 15);
+
+  const engine = CalculatorKit.createCalculatorEngine(CalculatorDescriptor);
+  for (const oc of oracleDoc.cases) {
+    const res = engine.evaluate(oc.input, oc.evaluationDate ? { evaluationDate: oc.evaluationDate } : {});
+    assert.equal(res.actionsAllowed, true, `Oracle ${oc.id} retracted: ${res.errorField} ${res.reason}`);
+    for (const [k, want] of Object.entries(oc.expected)) {
+      const got = res.snapshot.outputs[k];
+      assert.deepEqual(typeof got === 'bigint' ? got.toString() : got, typeof want === 'number' ? String(want) : want, `${oc.id}.${k}`);
+    }
+  }
+
+  // Invalid / negative drafts must retract (MX-RESICO-TAX-P2-001)
+  for (const bad of [
+    { period: 'monthly', grossMxn: '-500', expenseMxn: '0', b2bSharePct: '0', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '', expenseMxn: '0', b2bSharePct: '0', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '60000,50', expenseMxn: '0', b2bSharePct: '0', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '100000000.01', expenseMxn: '0', b2bSharePct: '0', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '60000', expenseMxn: '-1', b2bSharePct: '0', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '60000', expenseMxn: '1.234', b2bSharePct: '0', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '60000', expenseMxn: '0', b2bSharePct: '101', pfaeProfWithhold: false },
+    { period: 'monthly', grossMxn: '60000', expenseMxn: '0', b2bSharePct: '12.5', pfaeProfWithhold: false }
+  ]) {
+    const r = engine.evaluate(bad, { evaluationDate: '2026-01-01' });
+    assert.equal(r.actionsAllowed, false, JSON.stringify(bad));
+    assert.equal(r.snapshot, null);
+  }
+
+  // 1,000+ deterministic property & crossover checks
+  let seed = 20270101;
+  const next = () => {
+    seed = (seed + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  let checked = 0;
+  for (let i = 0; i < 1024; i++) {
+    const year = i % 2 === 0 ? '2026' : '2025';
+    const period = (i >> 1) % 2 === 0 ? 'monthly' : 'annual';
+    const grossC = next() % (period === 'annual' ? 500_000_000 : 50_000_000);
+    const expC = next() % (grossC + 10_000);
+    const b2b = next() % 101;
+    const pw = (next() & 1) === 1;
+    const cmp = calc.evaluateComparison({ year, period, grossCentavos: grossC, expenseCentavos: expC, b2bSharePct: b2b, pfaeProfWithhold: pw });
+    assert.equal(cmp.resico.netCashCentavos + expC + cmp.resico.isrCentavos, grossC);
+    assert.equal(cmp.pfae.netAfterExpenseAndTaxCentavos + expC + cmp.pfae.isrCentavos, grossC);
+    const atBe = calc.calculatePfae(grossC, cmp.breakEven.expenseCentavos, year, period, 0, false);
+    assert.ok(atBe.isrCentavos <= cmp.resico.isrCentavos);
+    if (cmp.breakEven.expenseCentavos > 0) {
+      const belowBe = calc.calculatePfae(grossC, cmp.breakEven.expenseCentavos - 1, year, period, 0, false);
+      assert.ok(belowBe.isrCentavos > cmp.resico.isrCentavos);
+    }
+    checked++;
+  }
+  assert.ok(checked >= 1000);
+
+  // Storage migration & rollback drill (mx-resico-tax.state -> v2 -> edit -> rollback -> edit v1 -> re-upgrade)
+  const mem = new Map();
+  const adapter = {
+    get: k => (mem.has(k) ? mem.get(k) : null),
+    set: (k, v) => { mem.set(k, String(v)); return true; },
+    remove: k => { mem.delete(k); return true; }
+  };
+  const isV2 = s => Boolean(s && s.schemaVersion === 2 && (s.year === '2025' || s.year === '2026') &&
+    (s.period === 'monthly' || s.period === 'annual') && Number.isSafeInteger(s.grossCentavos) && s.grossCentavos >= 0);
+  const v1Seed = { year: '2026', period: 'monthly', grossCentavos: 6_000_000, expenseCentavos: 1_200_000, b2bSharePct: 0, pfaeProfWithhold: false, tab: 'compare' };
+  mem.set('mx-resico-tax.state', JSON.stringify(v1Seed));
+  const store = CalculatorKit.createRevisionSafeStorage({
+    appId: 'mx-resico-tax',
+    legacyKey: 'mx-resico-tax.state',
+    v2Key: 'mx-resico-tax.state.v2',
+    defaultState: { schemaVersion: 2, ...v1Seed },
+    validateV2: isV2,
+    transformV1ToV2: v1 => ({ ...v1, schemaVersion: 2 }),
+    projectV2ToV1: v2 => ({ lossless: true, v1State: { year: v2.year, period: v2.period, grossCentavos: v2.grossCentavos, expenseCentavos: v2.expenseCentavos, b2bSharePct: v2.b2bSharePct, pfaeProfWithhold: v2.pfaeProfWithhold, tab: v2.tab } }),
+    adapter
+  });
+  const firstLoad = store.load();
+  assert.equal(firstLoad.state.grossCentavos, 6_000_000);
+  assert.equal(store.save({ schemaVersion: 2, ...v1Seed, grossCentavos: 9_000_000, b2bSharePct: 50 }).saved, true);
+  assert.equal(JSON.parse(mem.get('mx-resico-tax.state')).grossCentavos, 9_000_000);
+  // Simulate rollback edit on legacy key & re-upgrade
+  const rolled = JSON.parse(mem.get('mx-resico-tax.state'));
+  rolled.year = '2025';
+  rolled.grossCentavos = 12_000_000;
+  mem.set('mx-resico-tax.state', JSON.stringify(rolled));
+  const reLoad = store.load();
+  assert.equal(reLoad.state.year, '2025');
+  assert.equal(reLoad.state.grossCentavos, 12_000_000);
+  // Corrupt v2 must be preserved untouched
+  mem.set('mx-resico-tax.state.v2', '{corrupt');
+  assert.equal(store.load().status, 'corrupt-v2-preserved');
+  assert.equal(mem.get('mx-resico-tax.state.v2'), '{corrupt');
+
+  // Verify fixedHTML archive wrapping preserves calc-kit localStorage isolation
+  const license = read('LICENSE');
+  const release = read('version.js').trim().match(/^const RELEASE = '(v\d{3,})';$/)[1];
+  const archived = fixedHTML(read('offline.html'), release, license);
+  assert.match(archived, /Content-Security-Policy/);
+  for (const call of archived.matchAll(/(?:localStorage\.\w+|indexedDB\.open)\((.*)/g)) {
+    assert.ok(call[1].startsWith("'archive:mx-resico-tax:" + release + ":' + "), call[1]);
   }
 });

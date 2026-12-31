@@ -1,6 +1,6 @@
 # mx-resico-tax 專案知識庫
 
-> 最後壓縮日期：2026-12-28
+> 最後壓縮日期：2027-01-01
 > 本檔為 `mx-resico-tax` 專案專屬知識（純標準 Markdown、隨專案 Git 保存）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -35,6 +35,12 @@
 ### 踩坑與解法
 - `2026-12-28`｜`preserveAspectRatio="none"` 的 SVG `<text>` 會在桌機寬度拉伸文字；改為 HTML 標籤搭配獨立寬度伸縮 `<svg>` 長條後文字銳利不變形。
 - `2026-12-28`｜Windows 上無頭 Edge 啟動時會由子進程將埠號寫入 `DevToolsActivePort`；截圖腳本須搭配 `--disable-features=msEdgeStartupBoost` 與輪詢 `DevToolsActivePort`。
+- `2027-01-01`｜**`lookup.range` 參數順序**：`calculator-kit` 的 `lookup.range` 為 `(table, key)` 而非 `(key, table)`；此外其回傳字串數值時，若後續不再經過算術節點，`integer` 型別輸出（如 `rateBp`、`bracketIndex`）須加 `math.add(x, $p.zero)` 轉為 `BigInt`，避免 R230 `sequence` 探針觸發 `'640' !== 640`。
+- `2027-01-01`｜**SAT Anexo 8 RMF 負向縫隙**：官方公布之 2025/2026 PFAE 級距表經四捨五入後，部分列之 `maxAtSup` 比下一列 `cuotaFija` 高出 1–2 centavos（如 2025 年表 row 6/7 `11,084,275` vs `11,084,274`、row 8/9 `39,229,419` vs `39,229,417`；2026 年表 row 7/8 `30,791,082` vs `30,791,081`），使舊版二分搜尋高估損益兩平費用 3–6 分；改以 `pfaeByIsr` 閉區間封閉解反推可精確求得全域最小達標費用。
+- `2027-01-01`｜**`RESICO` 月上限 `291,666.66` vs `291,666.67`**：`$3,500,000 / 12 = 291,666.666…`；沿用保守下界 `291,666.66`（×12 = `$3,499,999.92 ≤ $3.5M`），而 `291,666.67 × 12 = $3,500,000.04 > $3.5M`。與 `LAW-SPEC.md` 5 組抽驗（最高 `250,000`）完全一致。
+- `2027-01-01`｜**R202 列印 `[hidden]` 保護**：`stability-lint --strict` 禁止僅在 `@media screen` 定義 `[hidden] { display: none !important; }`；須置於全域並在 `@media print` 保留 `[hidden]`，同時以 ID 選擇器（高權重）顯露 `#compareWorkspace, #panelBrackets`。
+- `2027-01-01`｜**`createRevisionSafeStorage` 回退演練陷阱**：`projectV2ToV1` 寫回舊鍵時會附帶 `schemaVersion: 1`，故 `transformV1ToV2` 不可寫成 `{ schemaVersion: 2, ...v1 }`（否則 `...v1` 會蓋回 `1`），應明確挑選欄位或寫成 `{ ...v1, schemaVersion: 2 }`。
+- `2027-01-01`｜**`reviewDue` 維持 `2027-01-01`**：換代不自動順延覆核日；因 `isLawReviewDue` 採 `Date.UTC()` 比對，UTC 跨過 `2027-01-01` 時自動顯示 `#reviewBanner`（且實測桌機 `shRatio` 仍為 `1.00`）。
 
 ### 🚫 故意不做／已否決方案
 - `2026-12-28`｜暫不混算 IVA（16%/8%）與 IMSS／RESICO 個人年度特別扣除（RESICO 本身無費用扣除，且 IVA 屬代收代付消費稅），於免責與說明頁明確界定「僅比較聯邦 ISR」。

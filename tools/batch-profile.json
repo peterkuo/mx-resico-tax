@@ -1,0 +1,64 @@
+{
+  "version": "2.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "MX-RESICO-AMOUNT-001: Non-negative MXN with dot decimal, 2 centavos, comma grouping, up to 100,000,000.00",
+      "regional": true
+    },
+    "grossField": {
+      "kind": "field",
+      "basis": "MX-RESICO-FIELD-GROSS-001: Invalid/negative/empty gross retracts resicoIsrMinor (fixes MX-RESICO-TAX-P2-001) and recovers",
+      "regional": true
+    },
+    "expenseField": {
+      "kind": "field",
+      "basis": "MX-RESICO-FIELD-EXPENSE-001: Invalid/negative deductible expense retracts pfaeIsrMinor and recovers",
+      "regional": true
+    },
+    "b2bShareField": {
+      "kind": "field",
+      "basis": "MX-RESICO-FIELD-B2B-001: Out-of-range or fractional B2B percentage retracts resicoWithheldMinor and recovers",
+      "regional": true
+    },
+    "resicoMonthlyRateStep": {
+      "kind": "boundary",
+      "basis": "MX-RESICO-BOUNDARY-25K: Art. 113-E 1.00% -> 1.10% step at MXN 25,000.00 / 25,000.01",
+      "regional": true
+    },
+    "resicoAnnualCapBoundary": {
+      "kind": "boundary",
+      "basis": "MX-RESICO-BOUNDARY-CAP-3P5M: Art. 113-F annual cap eligible at MXN 3,500,000.00, ineligible at 3,500,000.01",
+      "regional": true
+    },
+    "lawYearRuleSetSwitch": {
+      "kind": "boundary",
+      "basis": "MX-PFAE-BOUNDARY-2025-2026: Anexo 8 RMF 2025 vs 2026 switch shifts monthly bracket 1/2 threshold (746.04 vs 844.59)",
+      "regional": true
+    },
+    "resicoVsPfaeCrossover": {
+      "kind": "comparison",
+      "basis": "MX-COMPARE-CROSSOVER-001: RESICO cheaper at 20% exp, PFAE cheaper at 90% exp, crossover near break-even",
+      "regional": true
+    }
+  }
+}
